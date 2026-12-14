@@ -100,9 +100,14 @@ async function renderChat(year) {
     </div>`).join('');
   el('chatBox').scrollTop = el('chatBox').scrollHeight;
 
-  const mates = await BasmaData.getClassmates(year);
-  el('classmatesList').innerHTML = mates.map((m) => `
-    <div class="row-item"><div class="row-main"><h3>${m.name}</h3><p>${year}</p></div></div>`).join('');
+  try {
+    const mates = await BasmaData.getClassmates(year);
+    el('classmatesList').innerHTML = mates.length ? mates.map((m) => `
+      <div class="row-item"><div class="row-main"><h3>${m.name}</h3><p>${year}</p></div></div>`).join('')
+      : '<div class="row-item"><div class="row-main"><p>ما فيه زملاء مسجلين في سنتك للحين.</p></div></div>';
+  } catch (e) {
+    el('classmatesList').innerHTML = '<div class="row-item"><div class="row-main"><p>قائمة الزملاء تظهر بعد ما تضيف الإدارة طلاب سنتك.</p></div></div>';
+  }
 }
 
 async function startQuiz() {
