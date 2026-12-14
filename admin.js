@@ -202,7 +202,12 @@ async function renderTable() {
   if (active.id === 'questions') extra = '<button class="btn btn-ghost" type="button" data-reply="__I__" style="padding:5px 10px;font-size:12px">رد</button> ';
   if (active.id === 'exams') extra = '<button class="btn btn-ghost" type="button" data-grade="__I__" style="padding:5px 10px;font-size:12px">درجة</button> ';
   el('tableBody').innerHTML = rows.length ? rows.map((r, i) => `
-    <tr>${active.columns.map((c) => `<td>${(r[c] === undefined || r[c] === '') ? '—' : r[c]}</td>`).join('')}
+    <tr>${active.columns.map((c) => {
+      let v = r[c];
+      if (c === 'text' && (!v || v === '') && r.imageUrl) v = '[صورة]';
+      if (c === 'text' && (!v || v === '') && r.audioUrl) v = '[مقطع صوتي]';
+      return `<td>${(v === undefined || v === '') ? '—' : v}</td>`;
+    }).join('')}
     <td>${extra.replace('__I__', i)}<button class="btn btn-ghost" type="button" data-del="${i}" style="padding:5px 10px;font-size:12px">حذف</button></td></tr>`).join('')
     : `<tr><td colspan="${active.columns.length + 1}">ما فيه بيانات للحين.</td></tr>`;
 
