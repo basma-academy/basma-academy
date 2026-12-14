@@ -257,6 +257,21 @@ function setupForm() {
     const data = {};
     active.fields.forEach((f) => { data[f.k] = (el('f_' + f.k).value || '').trim(); });
 
+    if (active.id === 'exams' && selectedExamId) {
+      if (!data.studentEmail || data.score === '') { basmaToast('اكتب إيميل الطالب ودرجته', 'error'); return; }
+      const students = await BasmaData.getStudents();
+      const st = students.find((x) => (x.email || '').toLowerCase() === data.studentEmail.toLowerCase());
+      if (!st) { basmaToast('ما لقينا طالب بهذا الإيميل', 'error'); return; }
+      const scores = {}; scores[st.id] = Number(data.score);
+      const saved = await BasmaData.saveDoc(COLLECTIONS.exams, { scores }, selectedExamId);
+      basmaToast(saved.ok ? 'انحفظت درجة ' + (st.name || '') : 'ما قدرنا نحفظ الدرجة', saved.ok ? '' : 'error');
+      selectedExamId = null;
+      el('sectionForm').reset();
+      renderTable();
+      await syncParentMirrors();
+      return;
+    }
+
     const requiredMissing = active.fields.some((f) => f.required && !data[f.k]);
     if (requiredMissing) { basmaToast('كمّل الحقول المطلوبة', 'error'); return; }
 
@@ -328,21 +343,6 @@ function setupForm() {
 
     const payload = Object.assign({}, data, { createdAt: Date.now() });
     if (payload.marks) payload.marks = Number(payload.marks);
-    if (active.id === 'exams' && selectedExamId) {
-      if (!data.studentEmail || data.score === '') { basmaToast('اكتب إيميل الطالب ودرجته', 'error'); return; }
-      const students = await BasmaData.getStudents();
-      const st = students.find((x) => (x.email || '').toLowerCase() === data.studentEmail.toLowerCase());
-      if (!st) { basmaToast('ما لقينا طالب بهذا الإيميل', 'error'); return; }
-      const scores = {}; scores[st.id] = Number(data.score);
-      const saved = await BasmaData.saveDoc(COLLECTIONS.exams, { scores }, selectedExamId);
-      basmaToast(saved.ok ? 'انحفظت درجة ' + (st.name || '') : 'ما قدرنا نحفظ الدرجة', saved.ok ? '' : 'error');
-      selectedExamId = null;
-      el('sectionForm').reset();
-      renderTable();
-      await syncParentMirrors();
-      return;
-    }
-
     if (active.id === 'exams') { delete payload.studentEmail; delete payload.score; }
     const docId = active.id === 'content' ? encodeURIComponent(payload.key || '') : null;
     const saved = await BasmaData.saveDoc(COLLECTIONS[active.id], payload, docId);
