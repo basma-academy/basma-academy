@@ -195,7 +195,16 @@ function setupQuiz() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-  STUDENT = await BasmaData.getStudent('me');
+  const user = await BasmaData.currentUser();
+  if (BasmaData.isMock) {
+    STUDENT = await BasmaData.getStudent('me');
+  } else {
+    if (!user) { location.href = 'login.html'; return; }
+    STUDENT = await BasmaData.getStudent(user.uid);
+    if (!STUDENT) { location.href = 'login.html'; return; }
+    STUDENT.year = STUDENT.year || '';
+    STUDENT.subjects = STUDENT.subjects || [];
+  }
   renderHeader(STUDENT);
   renderSubjects(STUDENT);
   await renderSchedule(STUDENT.year);
