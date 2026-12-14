@@ -226,6 +226,10 @@ async function renderTable() {
       const row = rows[Number(b.dataset.grade)];
       if (!row) return;
       selectedExamId = row.id;
+      ['year', 'subject', 'title', 'type', 'date', 'marks'].forEach((k) => {
+        const f = el('f_' + k);
+        if (f && row[k] !== undefined) f.value = row[k];
+      });
       basmaToast('اخترت «' + (row.title || '') + '» — اكتب إيميل الطالب ودرجته واحفظ');
       el('sectionForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
       const f = el('f_studentEmail'); if (f) f.focus();
