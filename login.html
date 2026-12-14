@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسجيل الدخول | أكاديمية بصمة للتعليم</title>
+<meta name="description" content="تسجيل دخول طلاب و أولياء أمور أكاديمية بصمة للتعليم.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .auth-wrap {
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    background: linear-gradient(180deg, #F4F5FA 0%, #FBFBFD 60%, #fff 100%);
+  }
+  .auth-header { padding: 22px 0; }
+  .auth-header .container { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .auth-main { display: grid; place-items: center; padding: 18px 0 48px; }
+  .auth-card {
+    width: 100%;
+    max-width: 460px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 28px 24px 26px;
+  }
+  .auth-card h1 { font-size: 21px; margin-bottom: 6px; }
+  .auth-sub { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+  .role-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #F2F3F8; padding: 5px; border-radius: 12px; margin-bottom: 20px; }
+  .role-tab {
+    border: 0; background: transparent; border-radius: 9px; padding: 10px 8px;
+    font-family: inherit; font-size: 14.5px; font-weight: 600; color: #5B5F72; cursor: pointer;
+  }
+  .role-tab[aria-selected="true"] { background: #fff; color: var(--navy); box-shadow: 0 2px 8px rgba(0,1,76,.10); }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; color: #2A2D43; margin-bottom: 6px; }
+  .field input {
+    width: 100%; padding: 12px 14px; border: 1px solid #D6D8E4; border-radius: 10px;
+    font-family: inherit; font-size: 15px; color: var(--ink); background: #fff;
+  }
+  .field input:focus { outline: 2px solid rgba(210, 96, 63, .35); outline-offset: 1px; border-color: var(--orange); }
+  .auth-submit { width: 100%; margin-top: 6px; }
+  .auth-msg { font-size: 13.5px; border-radius: 12px; padding: 12px 14px; margin-top: 14px; display: none; }
+  .auth-msg.show { display: block; }
+  .auth-msg.info { background: var(--cream); color: #4A3A28; }
+  .auth-msg.error { background: #FDECEA; color: #8C2E1B; }
+  .auth-note { font-size: 13px; color: var(--muted); margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .auth-foot { padding: 18px 0 26px; text-align: center; font-size: 13px; color: var(--muted); }
+  .auth-foot a { color: var(--navy); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="auth-wrap">
+
+  <header class="auth-header">
+    <div class="container">
+      <a href="index.html" aria-label="أكاديمية بصمة للتعليم">
+        <img src="logo.svg" alt="أكاديمية بصمة للتعليم" style="height:44px;width:auto">
+      </a>
+      <a class="btn btn-ghost" href="index.html">رجوع للصفحة الرئيسية</a>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <h1>تسجيل الدخول</h1>
+      <p class="auth-sub">ادخل بحسابك اللي الأكاديمية عملته لك.</p>
+
+      <div class="role-tabs" role="tablist" aria-label="نوع الحساب">
+        <button class="role-tab" id="tabStudent" role="tab" aria-selected="true" data-role="student">طالب</button>
+        <button class="role-tab" id="tabParent" role="tab" aria-selected="false" data-role="parent">ولي أمر</button>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <input type="hidden" name="role" id="roleInput" value="student">
+
+        <div class="field">
+          <label for="email" id="emailLabel">البريد الإلكتروني للطالب</label>
+          <input id="email" name="email" type="email" inputmode="email" autocomplete="username" placeholder="name@example.com" required>
+        </div>
+
+        <div class="field">
+          <label for="password">كلمة السر</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+        </div>
+
+        <button class="btn btn-primary btn-lg auth-submit" type="submit">دخول</button>
+        <div class="auth-msg" id="authMsg" role="status"></div>
+      </form>
+
+      <p class="auth-note">الحسابات بتتعمل من إدارة الأكاديمية فقط. لو معندكش حساب، كلّم الإدارة وهم يضيفوا إيميلك ويحددوا لك كلمة السر والمرحلة والمواد.</p>
+    </div>
+  </main>
+
+  <footer class="auth-foot">
+    <div class="container">
+      <a href="index.html">أكاديمية بصمة للتعليم</a> · المرحلة المتوسطة والثانوية
+    </div>
+  </footer>
+</div>
+
+<script src="auth.js"></script>
+</body>
+</html>
