@@ -37,7 +37,8 @@ const SECTIONS = [
       { k: 'subject', label: 'المادة', type: 'select', options: SUBJECT_OPTS, required: true },
       { k: 'years', label: 'سنوات الخبرة', type: 'text' },
       { k: 'bio', label: 'نبذة عنه', type: 'textarea', required: true },
-      { k: 'photo', label: 'رابط الصورة (اختياري)', type: 'text' },
+      { k: 'image', label: 'صورة المدرس', type: 'image' },
+      { k: 'photo', label: 'أو رابط صورة (اختياري)', type: 'text' },
     ],
     columns: ['name', 'subject', 'years', 'bio'],
     source: () => BasmaData.getTeachers(),
@@ -51,6 +52,7 @@ const SECTIONS = [
       { k: 'day', label: 'اليوم', type: 'select', options: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], required: true },
       { k: 'time', label: 'الوقت', type: 'text', required: true, placeholder: '٥:٠٠ م' },
       { k: 'room', label: 'المجموعة / المكان', type: 'text' },
+      { k: 'image', label: 'صورة (اختياري)', type: 'image' },
     ],
     columns: ['year', 'subject', 'teacher', 'day', 'time', 'room'],
     source: () => BasmaData.getSchedule('all'),
@@ -63,6 +65,7 @@ const SECTIONS = [
       { k: 'title', label: 'عنوان الكتاب/الملف', type: 'text', required: true },
       { k: 'type', label: 'النوع', type: 'select', options: ['PDF', 'ملف', 'رابط'] },
       { k: 'size', label: 'الحجم أو الرابط', type: 'text' },
+      { k: 'image', label: 'غلاف الكتاب', type: 'image' },
     ],
     columns: ['year', 'subject', 'title', 'type', 'size'],
     source: () => BasmaData.getBooks('all'),
@@ -78,6 +81,7 @@ const SECTIONS = [
       { k: 'marks', label: 'الدرجة الكاملة', type: 'number' },
       { k: 'studentEmail', label: 'إيميل الطالب (لما تدخل درجة)', type: 'text' },
       { k: 'score', label: 'درجة الطالب', type: 'number' },
+      { k: 'image', label: 'صورة (اختياري)', type: 'image' },
     ],
     columns: ['year', 'subject', 'title', 'type', 'date', 'marks'],
     source: () => BasmaData.getExams('all'),
@@ -90,6 +94,7 @@ const SECTIONS = [
       { k: 'title', label: 'العنوان', type: 'text', required: true },
       { k: 'type', label: 'النوع', type: 'select', options: ['ملخص', 'تسجيل', 'ملف'] },
       { k: 'duration', label: 'المدة أو الحجم', type: 'text' },
+      { k: 'image', label: 'صورة (اختياري)', type: 'image' },
     ],
     columns: ['year', 'subject', 'title', 'type', 'duration'],
     source: () => BasmaData.getReview('all'),
@@ -98,6 +103,7 @@ const SECTIONS = [
     id: 'tips', label: 'النصائح اليومية',
     fields: [
       { k: 'text', label: 'النصيحة', type: 'textarea', required: true },
+      { k: 'image', label: 'صورة مع النصيحة (اختياري)', type: 'image' },
     ],
     columns: ['text'],
     source: () => BasmaData.getTips(),
@@ -110,6 +116,15 @@ const SECTIONS = [
     ],
     columns: ['key', 'value'],
     source: () => BasmaData.getSettings(),
+  },
+  {
+    id: 'hero', label: 'فيديو الصفحة الرئيسية',
+    fields: [
+      { k: 'videoUrl', label: 'رابط الفيديو (يوتيوب أو رابط mp4)', type: 'text', placeholder: 'https://www.youtube.com/watch?v=...' },
+      { k: 'poster', label: 'صورة الغلاف (تظهر قبل ما يضغط تشغيل)', type: 'image' },
+    ],
+    columns: ['videoUrl'],
+    source: () => BasmaData.getHero().then((h) => (h ? [h] : [])),
   },
   {
     id: 'questions', label: 'طلبات «اسأل المدرس»',
@@ -134,7 +149,7 @@ const COLLECTIONS = {
   students: 'basma_students', parents: 'basma_parents', teachers: 'basma_teachers',
   schedule: 'basma_schedule', books: 'basma_books', exams: 'basma_exams',
   review: 'basma_review', tips: 'basma_tips', content: 'basma_settings',
-  chat: 'basma_messages', questions: 'basma_questions',
+  chat: 'basma_messages', questions: 'basma_questions', hero: 'basma_settings',
 };
 
 let active = SECTIONS[0];
@@ -165,6 +180,66 @@ async function syncParentMirrors() {
 
 function el(id) { return document.getElementById(id); }
 
+/* ---------- رفع الصور: ضغط في المتصفح وتخزين داخل مستند Firestore ----------
+   السبب: Firebase Storage محتاج خطة مدفوعة على هذا المشروع، فالصور تتخزن
+   كـ data URL مضغوط (أقل من ~200 كيلو) جوه نفس مستند المحتوى. */
+function pickImage(key) {
+  const file = document.getElementById('file_' + key);
+  if (!file) return;
+  file.value = '';
+  file.onchange = async () => {
+    const f = file.files && file.files[0];
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { basmaToast('اختر صورة بس', 'error'); return; }
+    try {
+      const dataUrl = await compressImage(f);
+      const hidden = document.getElementById('f_' + key);
+      if (hidden) hidden.value = dataUrl;
+      showPreview(key, dataUrl);
+      basmaToast('الصورة جاهزة — اضغط حفظ');
+    } catch (e) {
+      basmaToast('ما قدرنا نجهز الصورة، جرّب صورة ثانية', 'error');
+    }
+  };
+  file.click();
+}
+
+function clearImage(key) {
+  const hidden = document.getElementById('f_' + key);
+  if (hidden) hidden.value = '';
+  showPreview(key, '');
+}
+
+function showPreview(key, dataUrl) {
+  const box = document.getElementById('prev_' + key);
+  if (!box) return;
+  box.innerHTML = dataUrl
+    ? `<img src="${dataUrl}" alt="معاينة"><span class="img-size">${Math.round(dataUrl.length / 1024)} ك.ب</span>`
+    : '';
+}
+
+/* يضغط الصورة على الجوال: أقصى عرض ١٢٨٠ وأقل من ~٢٠٠ كيلو */
+function compressImage(file, maxW = 1280, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let w = img.naturalWidth, h = img.naturalHeight;
+      if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      let q = quality;
+      let out = canvas.toDataURL('image/jpeg', q);
+      while (out.length > 260000 && q > 0.4) { q -= 0.08; out = canvas.toDataURL('image/jpeg', q); }
+      resolve(out);
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
 function renderNav() {
   el('adminNav').innerHTML = SECTIONS.map((s) => `
     <button type="button" data-id="${s.id}" aria-current="${s.id === active.id}">${s.label}</button>`).join('');
@@ -183,6 +258,14 @@ function renderForm() {
     let input;
     if (f.type === 'select') {
       input = `<select id="${id}" name="${f.k}">${f.options.map((o) => `<option>${o}</option>`).join('')}</select>`;
+    } else if (f.type === 'image') {
+      input = `<div class="img-field">
+        <input type="hidden" id="${id}" name="${f.k}">
+        <input type="file" accept="image/*" id="file_${f.k}" hidden>
+        <button class="btn btn-ghost" type="button" onclick="pickImage('${f.k}')">📷 اختر صورة من جوالك</button>
+        <button class="btn btn-ghost" type="button" onclick="clearImage('${f.k}')">مسح</button>
+        <div class="img-prev" id="prev_${f.k}"></div>
+      </div>`;
     } else if (f.type === 'textarea') {
       input = `<textarea id="${id}" name="${f.k}" ${f.required ? 'required' : ''}></textarea>`;
     } else {
@@ -206,6 +289,8 @@ async function renderTable() {
       let v = r[c];
       if (c === 'text' && (!v || v === '') && r.imageUrl) v = '[صورة]';
       if (c === 'text' && (!v || v === '') && r.audioUrl) v = '[مقطع صوتي]';
+      const isImg = active.fields.find((x) => x.k === c && x.type === 'image');
+      if (isImg) return `<td>${v ? `<img src="${v}" alt="" style="height:34px;width:44px;object-fit:cover;border-radius:8px">` : '—'}</td>`;
       return `<td>${(v === undefined || v === '') ? '—' : v}</td>`;
     }).join('')}
     <td>${extra.replace('__I__', i)}<button class="btn btn-ghost" type="button" data-del="${i}" style="padding:5px 10px;font-size:12px">حذف</button></td></tr>`).join('')
@@ -255,6 +340,7 @@ async function renderTable() {
 
 function renderSection() {
   el('sectionTitle').textContent = active.label;
+  const keep = active;
   el('tableTitle').textContent = 'البيانات الحالية — ' + active.label;
   renderForm();
   renderTable();
@@ -357,7 +443,8 @@ function setupForm() {
     const payload = Object.assign({}, data, { createdAt: Date.now() });
     if (payload.marks) payload.marks = Number(payload.marks);
     if (active.id === 'exams') { delete payload.studentEmail; delete payload.score; }
-    const docId = active.id === 'content' ? encodeURIComponent(payload.key || '') : null;
+    const docId = active.id === 'content' ? encodeURIComponent(payload.key || '')
+      : (active.id === 'hero' ? 'hero' : null);
     const saved = await BasmaData.saveDoc(COLLECTIONS[active.id], payload, docId);
     basmaToast(saved.ok ? 'انحفظ وظهر على طول' : 'ما قدرنا نحفظ: ' + (saved.error || ''), saved.ok ? '' : 'error');
     el('sectionForm').reset();
