@@ -34,6 +34,7 @@
           <div class="app-user-role">مدير</div>
         </div>
         <div class="avatar" aria-hidden="true">م</div>
+        <button class="btn btn-ghost btn-logout" type="button" id="pwBtn">تغيير كلمة المرور</button>
         <a class="btn btn-ghost btn-logout" href="index.html">خروج</a>
       </div>
     </div>
@@ -75,6 +76,26 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js?v=6"></script>
 <script src="app-data.js?v=21"></script>
-<script src="admin.js?v=22"></script>
+<script src="admin.js?v=25"></script>
+
+<div class="pw-modal" id="pwModal" hidden>
+  <div class="pw-backdrop" data-pw-close></div>
+  <div class="pw-card" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+    <h2 id="pwTitle">تغيير كلمة المرور</h2>
+    <p class="sub">اكتب كلمة السر الحالية، وبعدها الجديدة مرتين.</p>
+    <form id="pwForm">
+      <label for="pwOld">كلمة السر الحالية</label>
+      <input id="pwOld" type="password" required autocomplete="current-password">
+      <label for="pwNew">كلمة السر الجديدة</label>
+      <input id="pwNew" type="password" required minlength="6" autocomplete="new-password">
+      <label for="pwNew2">أكّد كلمة السر الجديدة</label>
+      <input id="pwNew2" type="password" required minlength="6" autocomplete="new-password">
+      <div class="pw-actions">
+        <button class="btn btn-primary" type="submit">احفظ كلمة السر</button>
+        <button class="btn btn-ghost" type="button" id="pwCancel">إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
 </body>
 </html>
