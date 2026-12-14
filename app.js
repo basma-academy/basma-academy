@@ -42,12 +42,50 @@ const TEACHERS = [
   { name: 'اسم المدرس الثالث', subject: 'فيزياء وكيمياء', bio: 'يشرح المواد العلمية بالرسم والتجارب، ويربط الدرس بأسئلة الاختبارات السابقة.' },
 ];
 
+/* ---------- بيانات حية من لوحة الإدارة ---------- */
+let LIVE_TIPS = null;
+let LIVE_TEACHERS = null;
+let LIVE_SETTINGS = null;
+
+async function loadLive() {
+  if (!window.BasmaData || typeof BasmaData.init !== 'function') return;
+  try {
+    if (!BasmaData.init()) return;
+    const tips = await BasmaData.getTips();
+    const texts = (tips || []).map((t) => t.text).filter(Boolean);
+    if (texts.length) LIVE_TIPS = texts;
+    const teachers = await BasmaData.getTeachers();
+    if (teachers && teachers.length) LIVE_TEACHERS = teachers;
+    const settings = await BasmaData.getSettings();
+    if (settings && settings.length) LIVE_SETTINGS = settings;
+  } catch (e) {}
+}
+
+function applySettings() {
+  if (!LIVE_SETTINGS) return;
+  const map = {};
+  LIVE_SETTINGS.forEach((s) => { if (s.key) map[s.key] = s.value; });
+  document.querySelectorAll('[data-content]').forEach((node) => {
+    const v = map[node.getAttribute('data-content')];
+    if (v) node.textContent = v;
+  });
+  const phone = map['رقم التواصل'];
+  const email = map['إيميل التواصل'];
+  const host = document.querySelector('#contact .cta-copy');
+  if (host && (phone || email)) {
+    let line = document.getElementById('contactLine');
+    if (!line) { line = document.createElement('p'); line.id = 'contactLine'; host.appendChild(line); }
+    line.textContent = 'للتواصل: ' + [phone, email].filter(Boolean).join(' · ');
+  }
+}
+
 /* ---------- نصيحة اليوم ---------- */
 function tipOfToday() {
+  const list = (LIVE_TIPS && LIVE_TIPS.length) ? LIVE_TIPS : TIPS;
   const now = new Date();
   const start = new Date(now.getFullYear(), 0, 1);
   const day = Math.floor((now - start) / 86400000);
-  return TIPS[day % TIPS.length];
+  return list[day % list.length];
 }
 
 function renderTips() {
@@ -80,7 +118,8 @@ function renderSubjects() {
 function renderTeachers() {
   const grid = document.getElementById('teachersGrid');
   if (!grid) return;
-  grid.innerHTML = TEACHERS.map((t) => `
+  const list = (LIVE_TEACHERS && LIVE_TEACHERS.length) ? LIVE_TEACHERS : TEACHERS;
+  grid.innerHTML = list.map((t) => `
     <article class="teacher">
       <div class="teacher-photo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></div>
       <div class="teacher-body">
@@ -153,9 +192,11 @@ function setupNewsletter() {
 }
 
 /* ---------- تشغيل ---------- */
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   const year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
+  await loadLive();
+  applySettings();
   renderTips();
   renderStages();
   renderSubjects();
