@@ -44,6 +44,7 @@ const TEACHERS = [
 
 /* ---------- بيانات حية من لوحة الإدارة ---------- */
 let LIVE_TIPS = null;
+let LIVE_TIP_ITEMS = null;
 let LIVE_TEACHERS = null;
 let LIVE_SETTINGS = null;
 let LIVE_HERO = null;
@@ -53,8 +54,8 @@ async function loadLive() {
   try {
     if (!BasmaData.init()) return;
     const tips = await BasmaData.getTips();
-    const texts = (tips || []).map((t) => t.text).filter(Boolean);
-    if (texts.length) LIVE_TIPS = texts;
+    const items = (tips || []).filter((t) => t && t.text);
+    if (items.length) { LIVE_TIP_ITEMS = items; LIVE_TIPS = items.map((t) => t.text); }
     const teachers = await BasmaData.getTeachers();
     if (teachers && teachers.length) LIVE_TEACHERS = teachers;
     const settings = await BasmaData.getSettings();
@@ -111,16 +112,25 @@ function applyHeroVideo() {
 
 /* ---------- نصيحة اليوم ---------- */
 function tipOfToday() {
-  const list = (LIVE_TIPS && LIVE_TIPS.length) ? LIVE_TIPS : TIPS;
+  const list = (LIVE_TIP_ITEMS && LIVE_TIP_ITEMS.length)
+    ? LIVE_TIP_ITEMS
+    : TIPS.map((t) => ({ text: t }));
   const now = new Date();
   const start = new Date(now.getFullYear(), 0, 1);
   const day = Math.floor((now - start) / 86400000);
-  return list[day % list.length];
+  return list[day % list.length] || { text: '' };
 }
 
 function renderTips() {
   const tip = tipOfToday();
-  document.querySelectorAll('[data-tip]').forEach((el) => { el.textContent = tip; });
+  const text = typeof tip === 'string' ? tip : (tip.text || '');
+  document.querySelectorAll('[data-tip]').forEach((el) => { el.textContent = text; });
+  const media = document.getElementById('tipMedia');
+  if (media) {
+    const img = (typeof tip === 'object' && (tip.image || tip.photo)) || '';
+    media.hidden = !img;
+    media.innerHTML = img ? `<img src="${img}" alt="صورة النصيحة" loading="lazy">` : '';
+  }
   const dayNames = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   document.querySelectorAll('[data-tip-day]').forEach((el) => { el.textContent = 'نصيحة ' + dayNames[new Date().getDay()]; });
 }
@@ -149,15 +159,20 @@ function renderTeachers() {
   const grid = document.getElementById('teachersGrid');
   if (!grid) return;
   const list = (LIVE_TEACHERS && LIVE_TEACHERS.length) ? LIVE_TEACHERS : TEACHERS;
-  grid.innerHTML = list.map((t) => `
+  grid.innerHTML = list.map((t) => {
+    const photo = t.image || t.photo || '';
+    return `
     <article class="teacher">
-      <div class="teacher-photo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></div>
+      <div class="teacher-photo"${photo ? '' : ' aria-hidden="true"'}>${photo
+        ? `<img src="${photo}" alt="صورة ${t.name}" loading="lazy">`
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>'}</div>
       <div class="teacher-body">
         <h3>${t.name}</h3>
         <div class="teacher-subject">${t.subject}</div>
         <p>${t.bio}</p>
       </div>
-    </article>`).join('');
+    </article>`;
+  }).join('');
 }
 
 /* ---------- نافذة الترحيب ---------- */
