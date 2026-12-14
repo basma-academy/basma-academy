@@ -179,7 +179,9 @@ const BasmaData = {
   },
   async getMessages(year) {
     if (!this.init()) return MOCK.messages;
-    const snap = await col('basma_messages').where('year', '==', year).limit(100).get();
+    let q = col('basma_messages');
+    if (year && year !== 'all') q = q.where('year', '==', year);
+    const snap = await q.limit(100).get();
     return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()))
       .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
   },
