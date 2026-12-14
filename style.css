@@ -833,3 +833,18 @@ html { scroll-behavior: smooth; scroll-padding-top: 92px; }
   * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
   html { scroll-behavior: auto; }
 }
+
+/* ---------- صورة النصيحة (من اللوحة) ---------- */
+.tip-media img {
+  display: block;
+  width: 132px;
+  height: 132px;
+  object-fit: cover;
+  border-radius: 18px;
+  border: 1px solid var(--cream-line);
+  box-shadow: 0 10px 24px rgba(0, 1, 76, .10);
+}
+@media (max-width: 520px) {
+  .tip-media { order: -1; }
+  .tip-media img { width: 100%; height: 180px; }
+}
