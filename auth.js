@@ -1,11 +1,11 @@
 /* ============================================================
    تسجيل الدخول — طالب / ولي أمر / مدير
-   بيستخدم Firebase Auth لما يكون مفعّل في app-data.js
+   يستخدم Firebase Auth إذا كان مفعّل في app-data.js
    ============================================================ */
 
 const ROLE_TEXT = {
-  student: { label: 'البريد الإلكتروني للطالب', hint: 'ادخل بإيميلك اللي الإدارة ضافته.' },
-  parent: { label: 'البريد الإلكتروني لولي الأمر', hint: 'لو حسابك مربوط بابنك، هتشوف بياناته على طول.' },
+  student: { label: 'البريد الإلكتروني للطالب' },
+  parent: { label: 'البريد الإلكتروني لولي الأمر' },
 };
 
 const HOME = { student: 'student.html', parent: 'parent.html', admin: 'admin.html' };
@@ -44,11 +44,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const password = document.getElementById('password').value || '';
     const wanted = document.getElementById('roleInput').value;
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { showMsg('اكتب إيميل صحيح من فضلك.', 'error'); return; }
-    if (password.length < 6) { showMsg('كلمة السر لازم تكون ٦ حروف أو أكتر.', 'error'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { showMsg('اكتب إيميل صحيح الله يعافيك.', 'error'); return; }
+    if (password.length < 6) { showMsg('كلمة السر لازم ٦ أحرف على الأقل.', 'error'); return; }
 
     const btn = form.querySelector('button[type="submit"]');
-    if (btn) { btn.disabled = true; btn.textContent = 'جاري الدخول...'; }
+    if (btn) { btn.disabled = true; btn.textContent = 'يتم الدخول...'; }
 
     const res = await BasmaData.signIn(email, password);
 
@@ -56,16 +56,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!res.ok) {
       if (res.reason === 'backend-not-ready') {
-        showMsg('الدخول لسه مش متفعّل. الإدارة بتربط حسابات الأكاديمية دلوقتي — كلّمهم وهيتم تفعيل حسابك.', 'info');
+        showMsg('الدخول ما تفعّل للحين. الإدارة تربط حسابات الأكاديمية الحين — كلّمهم ويتفعّل حسابك.', 'info');
       } else {
-        showMsg('الإيميل أو كلمة السر غلط، أو الحساب لسه مضافش من الإدارة.', 'error');
+        showMsg('الإيميل أو كلمة السر غلط، أو الحساب ما أضافته الإدارة للحين.', 'error');
       }
       return;
     }
 
     const role = await BasmaData.roleOf(res.uid);
     if (!role) {
-      showMsg('الإيميل ده مش مضاف في الأكاديمية. كلّم الإدارة عشان تضيف حسابك.', 'error');
+      showMsg('الإيميل ذا ما هو مضاف في الأكاديمية. كلّم الإدارة عشان تضيف حسابك.', 'error');
       await BasmaData.signOut();
       return;
     }
