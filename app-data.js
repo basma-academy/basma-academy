@@ -157,10 +157,15 @@ const BasmaData = {
     const exams = await byYear('basma_exams', year);
     const uid = (await this.currentUser() || {}).uid;
     if (!uid) return exams;
-    const grades = await col('basma_grades').where('studentUid', '==', uid).get();
-    const byExam = {};
-    grades.docs.forEach((d) => { byExam[d.data().examId] = d.data().score; });
-    return exams.map((e) => Object.assign(e, { score: byExam[e.id] || 0 }));
+    let byExam = {};
+    try {
+      const grades = await col('basma_grades').where('studentUid', '==', uid).get();
+      grades.docs.forEach((d) => { byExam[d.data().examId] = d.data().score; });
+    } catch (e) {}
+    return exams.map((e) => {
+      const fromMap = e.scores && typeof e.scores === 'object' ? e.scores[uid] : undefined;
+      return Object.assign({}, e, { score: fromMap !== undefined ? fromMap : (byExam[e.id] || 0) });
+    });
   },
   async getExamQuestions(examId) {
     if (!this.init()) return MOCK.examQuestions;
@@ -258,7 +263,10 @@ BasmaData.buildMirror = async function (student) {
   } catch (e) { grades = []; }
   const byExam = {};
   grades.forEach((g) => { byExam[g.examId] = g.score; });
-  const scored = exams.map((e) => Object.assign({}, e, { score: byExam[e.id] || 0 }));
+  const scored = exams.map((e) => {
+    const fromMap = e.scores && typeof e.scores === 'object' ? e.scores[student.id] : undefined;
+    return Object.assign({}, e, { score: fromMap !== undefined ? fromMap : (byExam[e.id] || 0) });
+  });
   let schedule = []; try { schedule = await byYear('basma_schedule', student.year); } catch (e) {}
   let books = []; try { books = await byYear('basma_books', student.year); } catch (e) {}
   let teachers = []; try { teachers = await this.getTeachers(); } catch (e) {}
