@@ -285,7 +285,8 @@ function setupForm() {
     if (requiredMissing) { basmaToast('كمّل الحقول المطلوبة', 'error'); return; }
 
     if (active.id === 'chat') {
-      const ok = await BasmaData.sendMessage({ text: data.text, from: 'الإدارة', role: 'teacher', year: data.year });
+      const res = await BasmaData.sendMessage({ text: data.text, from: 'الإدارة', role: 'teacher', year: data.year });
+      const ok = !!(res && res.ok);
       basmaToast(ok ? 'انرسلت الرسالة للجروب' : 'ما قدرنا نرسل، جرّب مرة ثانية', ok ? '' : 'error');
       el('sectionForm').reset();
       renderTable();
