@@ -209,6 +209,13 @@ const BasmaData = {
     const snap = await col('basma_settings').get();
     return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
   },
+  async getHero() {
+    if (!this.init()) return null;
+    try {
+      const d = await col('basma_settings').doc('hero').get();
+      return d.exists ? Object.assign({ id: d.id }, d.data()) : null;
+    } catch (e) { return null; }
+  },
   async getTips() {
     if (!this.init()) return MOCK.tips;
     const snap = await col('basma_tips').get();
