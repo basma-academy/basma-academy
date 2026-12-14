@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة المدير | أكاديمية بصمة للتعليم</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="dashboard.css">
+<style>
+  .admin-grid { display: grid; gap: 16px; }
+  @media (min-width: 1000px) { .admin-grid { grid-template-columns: 220px 1fr; align-items: start; } }
+  .admin-nav { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 8px; display: flex; gap: 6px; overflow-x: auto; }
+  .admin-nav button {
+    white-space: nowrap; border: 0; background: transparent; color: #3A3E55; text-align: start;
+    padding: 10px 12px; border-radius: 10px; font-family: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer;
+  }
+  .admin-nav button[aria-current="true"] { background: var(--navy); color: #fff; }
+  @media (min-width: 1000px) { .admin-nav { flex-direction: column; overflow: visible; } }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <header class="app-header">
+    <div class="container">
+      <a href="index.html" aria-label="أكاديمية بصمة"><img src="logo.svg" alt="أكاديمية بصمة" class="brand-logo"></a>
+      <div class="app-user">
+        <div>
+          <div class="app-user-name">لوحة إدارة الأكاديمية</div>
+          <div class="app-user-role">مدير</div>
+        </div>
+        <div class="avatar" aria-hidden="true">م</div>
+        <a class="btn btn-ghost btn-logout" href="index.html">خروج</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-body">
+    <div class="container">
+      <div class="admin-grid">
+        <nav class="admin-nav" id="adminNav" aria-label="أقسام لوحة الإدارة"></nav>
+
+        <div>
+          <div class="panel">
+            <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><h2 id="sectionTitle">—</h2></div>
+            <div class="panel-body">
+              <form id="sectionForm" class="field-grid"></form>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit" form="sectionForm" id="saveBtn">حفظ وإضافة</button>
+                <button class="btn btn-ghost" type="button" id="resetBtn">تفريغ الحقول</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span><h2 id="tableTitle">البيانات الحالية</h2></div>
+            <div class="panel-body tight">
+              <div class="table-wrap"><table class="data"><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div>
+            </div>
+          </div>
+
+          <p class="row-meta" style="margin-top:14px">التعديلات هنا بتتحفظ في نسخة المعاينة. أول ما قاعدة البيانات تتوصل، كل حفظ بيروح لـ Firestore مباشرة ويظهر للطلاب فورًا.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="firebase-config.js"></script>
+<script src="app-data.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
