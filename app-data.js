@@ -162,10 +162,8 @@ const BasmaData = {
       const grades = await col('basma_grades').where('studentUid', '==', uid).get();
       grades.docs.forEach((d) => { byExam[d.data().examId] = d.data().score; });
     } catch (e) {}
-    return exams.map((e) => {
-      const fromMap = e.scores && typeof e.scores === 'object' ? e.scores[uid] : undefined;
-      return Object.assign({}, e, { score: fromMap !== undefined ? fromMap : (byExam[e.id] || 0) });
-    });
+    // الدرجات في مجموعة مستقلة محمية (basma_grades) — ما نقرأها من مستند الاختبار المشترك
+    return exams.map((e) => Object.assign({}, e, { score: byExam[e.id] || 0 }));
   },
   async getExamQuestions(examId) {
     if (!this.init()) return MOCK.examQuestions;
@@ -256,7 +254,9 @@ const BasmaData = {
     }
     const score = answers.reduce((acc, a, i) => acc + (a === questions[i].answer ? 1 : 0), 0);
     const u = await this.currentUser();
-    await col('basma_grades').add({ studentUid: u ? u.uid : null, examId, score, total: questions.length, submittedAt: Date.now() });
+    // نتيجة الاختبار التجريبي للطالب نفسه في مجموعة منفصلة، والدرجات الرسمية يكتبها المدير بس
+    await col('basma_quiz_results').doc((u ? u.uid : 'anon') + '_' + examId)
+      .set({ studentUid: u ? u.uid : null, examId, score, total: questions.length, submittedAt: Date.now() });
     return { score, total: questions.length };
   },
 };
@@ -276,10 +276,7 @@ BasmaData.buildMirror = async function (student) {
   } catch (e) { grades = []; }
   const byExam = {};
   grades.forEach((g) => { byExam[g.examId] = g.score; });
-  const scored = exams.map((e) => {
-    const fromMap = e.scores && typeof e.scores === 'object' ? e.scores[student.id] : undefined;
-    return Object.assign({}, e, { score: fromMap !== undefined ? fromMap : (byExam[e.id] || 0) });
-  });
+  const scored = exams.map((e) => Object.assign({}, e, { score: byExam[e.id] || 0 }));
   let schedule = []; try { schedule = await byYear('basma_schedule', student.year); } catch (e) {}
   let books = []; try { books = await byYear('basma_books', student.year); } catch (e) {}
   let teachers = []; try { teachers = await this.getTeachers(); } catch (e) {}
