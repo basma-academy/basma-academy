@@ -1,21 +1,31 @@
 /* ============================================================
    أكاديمية بصمة — طبقة البيانات
-   دلوقتي بتشتغل ببيانات وهمية (MOCK) لحد ما Firestore يتربط.
-   أول ما تحط إعدادات Firebase في firebase-config.js، بدّل
-   USE_FIREBASE لـ true وهتقرأ من الـ collections اللي بتبدأ بـ basma_.
+   بتشتغل بطريقتين:
+   - USE_FIREBASE = false → بيانات وهمية (للمعاينة)
+   - USE_FIREBASE = true  → Firestore الحقيقي (collections بتبدأ بـ basma_)
    ============================================================ */
 
 const USE_FIREBASE = false;
 
+/* ---------- تهيئة Firebase ---------- */
+let FB_APP = null, FB_AUTH = null, FB_DB = null;
+
+function basmaInitFirebase() {
+  if (!USE_FIREBASE) return false;
+  if (!window.BASMA_FIREBASE || typeof firebase === 'undefined') return false;
+  if (!FB_APP) {
+    FB_APP = firebase.initializeApp(window.BASMA_FIREBASE);
+    FB_AUTH = firebase.auth();
+    FB_DB = firebase.firestore();
+  }
+  return true;
+}
+
 /* ---------- بيانات وهمية للتجربة ---------- */
 const MOCK = {
   student: {
-    uid: 'mock-student-1',
-    name: 'عبدالله محمد',
-    email: 'student@basma.test',
-    year: 'ثاني متوسط',
-    subjects: ['رياضيات', 'علوم', 'لغتي', 'إنجليزي'],
-    parentName: 'محمد عبدالله',
+    uid: 'mock-student-1', name: 'عبدالله محمد', email: 'student@basma.test',
+    year: 'ثاني متوسط', subjects: ['رياضيات', 'علوم', 'لغتي', 'إنجليزي'], parentName: 'محمد عبدالله',
   },
   schedule: [
     { subject: 'رياضيات', teacher: 'أ. خالد العتيبي', day: 'الأحد', time: '٥:٠٠ م', room: 'مجموعة أ' },
@@ -43,9 +53,7 @@ const MOCK = {
     { subject: 'رياضيات', title: 'ملخص المعادلات في صفحتين', type: 'ملخص', duration: 'PDF' },
     { subject: 'علوم', title: 'ملخص الخلية والأنسجة', type: 'ملخص', duration: 'PDF' },
   ],
-  classmates: [
-    { name: 'سعود الحربي' }, { name: 'ريم العسيري' }, { name: 'تركي المطيري' }, { name: 'لمى الزهراني' },
-  ],
+  classmates: [{ name: 'سعود الحربي' }, { name: 'ريم العسيري' }, { name: 'تركي المطيري' }, { name: 'لمى الزهراني' }],
   messages: [
     { from: 'أ. خالد العتيبي', role: 'teacher', text: 'تذكير: واجب المعادلات لازم يتسلم قبل الحصة الجاية.', time: '١٠:٢٠ ص' },
     { from: 'سعود الحربي', role: 'student', text: 'يا شباب فيه ملخص للمعادلات؟', time: '١٠:٣٥ ص' },
@@ -69,34 +77,166 @@ const MOCK = {
     { name: 'أ. سارة القحطاني', subject: 'علوم', bio: 'علوم وأحياء بشرح مبسط وتجارب عملية.', years: '٦ سنوات خبرة' },
     { name: 'أ. نورة الشمري', subject: 'لغتي', bio: 'نحو وبلاغة وتدريب على أسئلة الاختبارات.', years: '٥ سنوات خبرة' },
   ],
+  tips: [
+    { text: 'خصّص ٢٥ دقيقة كل يوم لمراجعة اللي أخدته، مش قبل الامتحان بيوم.' },
+    { text: 'اكتب الأسئلة اللي وقفت عندها واسأل المدرس عليها في أول حصة.' },
+  ],
+  settings: { heroTitle: 'نسيب بصمة في كل خطوة تعليمية' },
 };
 
-/* ---------- واجهة قراءة موحّدة ---------- */
+/* ---------- أدوات ---------- */
+const col = (name) => FB_DB.collection(name);
+
+async function byYear(name, year) {
+  let q = col(name);
+  if (year && year !== 'all') q = q.where('year', '==', year);
+  const snap = await q.get();
+  return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+}
+
+/* ---------- واجهة البيانات ---------- */
 const BasmaData = {
-  isMock: true,
+  isMock: !USE_FIREBASE,
+  auth: null,
+  db: null,
 
-  async getStudent(uid) { return MOCK.student; },
-  async getSchedule(year) { return MOCK.schedule; },
-  async getBooks(year) { return MOCK.books; },
-  async getExams(year) { return MOCK.exams; },
-  async getExamQuestions(examId) { return MOCK.examQuestions; },
-  async getReview(year) { return MOCK.review; },
-  async getClassmates(year) { return MOCK.classmates; },
-  async getMessages(year) { return MOCK.messages; },
-  async getQuestions() { return MOCK.questions; },
-  async getStudents() { return MOCK.students; },
-  async getParents() { return MOCK.parents; },
-  async getTeachers() { return MOCK.teachers; },
+  init() {
+    if (basmaInitFirebase()) {
+      this.isMock = false;
+      this.auth = FB_AUTH;
+      this.db = FB_DB;
+      return true;
+    }
+    return false;
+  },
 
-  async sendMessage(msg) { MOCK.messages.push({ from: 'أنا', role: 'me', text: msg.text, time: 'الآن' }); return true; },
-  async askTeacher(q) { MOCK.questions.unshift({ student: MOCK.student.name, subject: q.subject, text: q.text, time: 'الآن', status: 'جديد' }); return true; },
-  async submitExam(examId, answers) {
-    const score = answers.reduce((acc, a, i) => acc + (a === MOCK.examQuestions[i].answer ? 1 : 0), 0);
-    return { score, total: MOCK.examQuestions.length };
+  /* -------- الجلسة -------- */
+  onAuth(cb) {
+    if (!this.init()) return;
+    this.auth.onAuthStateChanged(cb);
+  },
+  async signIn(email, password) {
+    if (!this.init()) return { ok: false, reason: 'backend-not-ready' };
+    try {
+      const cred = await this.auth.signInWithEmailAndPassword(email, password);
+      return { ok: true, uid: cred.user.uid, email: cred.user.email };
+    } catch (e) {
+      return { ok: false, reason: 'bad-credentials', code: e.code };
+    }
+  },
+  async signOut() {
+    if (this.init()) await this.auth.signOut();
+  },
+  async currentUser() {
+    if (!this.init()) return null;
+    return new Promise((resolve) => {
+      const un = this.auth.onAuthStateChanged((u) => { un(); resolve(u); });
+    });
+  },
+
+  /* -------- دور المستخدم -------- */
+  async roleOf(uid) {
+    if (!this.init()) return null;
+    if ((await col('basma_admins').doc(uid).get()).exists) return 'admin';
+    if ((await col('basma_students').doc(uid).get()).exists) return 'student';
+    if ((await col('basma_parents').doc(uid).get()).exists) return 'parent';
+    return null;
+  },
+
+  /* -------- بيانات الطالب -------- */
+  async getStudent(uid) {
+    if (!this.init()) return MOCK.student;
+    const doc = await col('basma_students').doc(uid).get();
+    return doc.exists ? Object.assign({ uid: doc.id }, doc.data()) : null;
+  },
+  async getSchedule(year) { return this.init() ? byYear('basma_schedule', year) : MOCK.schedule; },
+  async getBooks(year) { return this.init() ? byYear('basma_books', year) : MOCK.books; },
+  async getReview(year) { return this.init() ? byYear('basma_review', year) : MOCK.review; },
+  async getExams(year) {
+    if (!this.init()) return MOCK.exams;
+    const exams = await byYear('basma_exams', year);
+    const uid = (await this.currentUser() || {}).uid;
+    if (!uid) return exams;
+    const grades = await col('basma_grades').where('studentUid', '==', uid).get();
+    const byExam = {};
+    grades.docs.forEach((d) => { byExam[d.data().examId] = d.data().score; });
+    return exams.map((e) => Object.assign(e, { score: byExam[e.id] || 0 }));
+  },
+  async getExamQuestions(examId) {
+    if (!this.init()) return MOCK.examQuestions;
+    const doc = await col('basma_exams').doc(examId).get();
+    return doc.exists ? (doc.data().questions || []) : [];
+  },
+  async getClassmates(year) {
+    if (!this.init()) return MOCK.classmates;
+    const snap = await col('basma_students').where('year', '==', year).get();
+    return snap.docs.map((d) => ({ name: d.data().name }));
+  },
+  async getMessages(year) {
+    if (!this.init()) return MOCK.messages;
+    const snap = await col('basma_messages').where('year', '==', year).orderBy('createdAt', 'asc').limit(100).get();
+    return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+  },
+  async getQuestions() {
+    if (!this.init()) return MOCK.questions;
+    const snap = await col('basma_questions').orderBy('createdAt', 'desc').limit(100).get();
+    return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+  },
+  async getStudents() {
+    if (!this.init()) return MOCK.students;
+    const snap = await col('basma_students').get();
+    return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+  },
+  async getParents() {
+    if (!this.init()) return MOCK.parents;
+    const snap = await col('basma_parents').get();
+    return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+  },
+  async getTeachers() {
+    if (!this.init()) return MOCK.teachers;
+    const snap = await col('basma_teachers').get();
+    return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+  },
+  async getTips() {
+    if (!this.init()) return MOCK.tips;
+    const snap = await col('basma_tips').get();
+    return snap.docs.map((d) => d.data());
+  },
+
+  /* -------- كتابة -------- */
+  async sendMessage(msg) {
+    if (!this.init()) { MOCK.messages.push({ from: 'أنا', role: 'me', text: msg.text, time: 'الآن' }); return true; }
+    const u = await this.currentUser();
+    await col('basma_messages').add({
+      year: msg.year || null, senderUid: u ? u.uid : null, from: msg.from || (u ? u.email : ''),
+      role: msg.role || 'student', text: msg.text, createdAt: Date.now(),
+      time: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }),
+    });
+    return true;
+  },
+  async askTeacher(q) {
+    if (!this.init()) { MOCK.questions.unshift({ student: MOCK.student.name, subject: q.subject, text: q.text, time: 'الآن', status: 'جديد' }); return true; }
+    const u = await this.currentUser();
+    await col('basma_questions').add({
+      studentUid: u ? u.uid : null, student: q.student || '', subject: q.subject, text: q.text,
+      year: q.year || null, status: 'جديد', createdAt: Date.now(),
+      time: new Date().toLocaleString('ar-SA'),
+    });
+    return true;
+  },
+  async submitExam(examId, answers, questions) {
+    if (!this.init()) {
+      const score = answers.reduce((acc, a, i) => acc + (a === MOCK.examQuestions[i].answer ? 1 : 0), 0);
+      return { score, total: MOCK.examQuestions.length };
+    }
+    const score = answers.reduce((acc, a, i) => acc + (a === questions[i].answer ? 1 : 0), 0);
+    const u = await this.currentUser();
+    await col('basma_grades').add({ studentUid: u ? u.uid : null, examId, score, total: questions.length, submittedAt: Date.now() });
+    return { score, total: questions.length };
   },
 };
 
-/* ---------- أدوات مشتركة للصفحات ---------- */
+/* ---------- أدوات مشتركة ---------- */
 function basmaToast(text, kind) {
   let el = document.getElementById('basmaToast');
   if (!el) {
