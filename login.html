@@ -68,10 +68,10 @@
 
   <main class="auth-main">
     <div class="auth-card">
-      <h1>تسجيل دخول</h1>
-      <p class="auth-sub">ادخل بحسابك اللي سوّته لك الأكاديمية.</p>
+      <h1 id="authTitle">تسجيل دخول</h1>
+      <p class="auth-sub" id="authSub">ادخل بحسابك اللي سوّته لك الأكاديمية.</p>
 
-      <div class="role-tabs" role="tablist" aria-label="نوع الحساب">
+      <div class="role-tabs" id="roleTabs" role="tablist" aria-label="نوع الحساب">
         <button class="role-tab" id="tabStudent" role="tab" aria-selected="true" data-role="student">طالب</button>
         <button class="role-tab" id="tabParent" role="tab" aria-selected="false" data-role="parent">ولي أمر</button>
       </div>
@@ -93,7 +93,7 @@
         <div class="auth-msg" id="authMsg" role="status"></div>
       </form>
 
-      <p class="auth-note">الحسابات تتسوى من إدارة الأكاديمية بس. إذا ماعندك حساب، كلّم الإدارة وهم يضيفون إيميلك ويحددون لك كلمة السر والمرحلة والمواد.</p>
+      <p class="auth-note" id="authNote">الحسابات تتسوى من إدارة الأكاديمية بس. إذا ماعندك حساب، كلّم الإدارة وهم يضيفون إيميلك ويحددون لك كلمة السر والمرحلة والمواد.</p>
     </div>
   </main>
 
@@ -109,6 +109,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js?v=6"></script>
 <script src="app-data.js?v=31"></script>
-<script src="auth.js?v=6"></script>
+<script src="auth.js?v=3"></script>
 </body>
 </html>
