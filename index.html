@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -65,8 +65,9 @@
       </div>
 
       <div class="hero-art">
-        <div class="hero-shot">
-          <img class="hero-photo" src="hero-classroom.jpg" alt="مدرس في أكاديمية بصمة يشرح لطلابه على الطاولة" width="1600" height="900">
+        <div class="hero-shot" id="heroShot">
+          <img class="hero-photo" id="heroPhoto" src="hero-classroom.jpg" alt="مدرس في أكاديمية بصمة يشرح لطلابه على الطاولة" width="1600" height="900">
+          <button class="hero-play" id="heroPlay" type="button" hidden><span aria-hidden="true">▶</span> شوف الفيديو</button>
           <span class="hero-glow" aria-hidden="true"></span>
           <img class="hero-mark" src="logo-light.svg" alt="أكاديمية بصمة للتعليم" width="176" height="52">
         </div>
@@ -327,7 +328,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js?v=12"></script>
-<script src="app-data.js?v=31"></script>
-<script src="app.js?v=24"></script>
+<script src="app-data.js?v=32"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>
