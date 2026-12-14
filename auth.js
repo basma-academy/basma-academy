@@ -6,9 +6,24 @@
 const ROLE_TEXT = {
   student: { label: 'البريد الإلكتروني للطالب' },
   parent: { label: 'البريد الإلكتروني لولي الأمر' },
+  admin: { label: 'البريد الإلكتروني للمدير' },
 };
 
 const HOME = { student: 'student.html', parent: 'parent.html', admin: 'admin.html' };
+
+/* وضع المدير: الصفحة تتفتح على دخول المدير بدل تبويبات الطالب/ولي الأمر */
+function setAdminMode(on) {
+  const tabs = document.getElementById('roleTabs');
+  if (tabs) tabs.hidden = !!on;
+  const title = document.getElementById('authTitle');
+  if (title) title.textContent = on ? 'دخول المدير' : 'تسجيل دخول';
+  const sub = document.getElementById('authSub');
+  if (sub) sub.textContent = on
+    ? 'ادخل بحساب المدير عشان تفتح لوحة الإدارة.'
+    : 'ادخل بحسابك اللي سوّته لك الأكاديمية.';
+  const note = document.getElementById('authNote');
+  if (note) note.hidden = !!on;
+}
 
 function setRole(role) {
   document.querySelectorAll('.role-tab').forEach((tab) => {
@@ -33,7 +48,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   const hash = (location.hash || '').replace('#', '');
-  if (hash === 'parent' || hash === 'student') setRole(hash);
+  const params = new URLSearchParams(location.search);
+  const wantAdmin = params.get('role') === 'admin' || hash === 'admin';
+  if (wantAdmin) { setAdminMode(true); setRole('admin'); }
+  else if (hash === 'parent' || hash === 'student') setRole(hash);
 
   const form = document.getElementById('loginForm');
   if (!form) return;
