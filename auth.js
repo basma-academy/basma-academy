@@ -1,13 +1,14 @@
 /* ============================================================
-   تسجيل الدخول — طالب / ولي أمر
-   لسه مش مربوط بقاعدة بيانات: أول ما يتم ربط Firebase (Auth)
-   الدالة signIn هي اللي هتتنادى، والباقي جاهز.
+   تسجيل الدخول — طالب / ولي أمر / مدير
+   بيستخدم Firebase Auth لما يكون مفعّل في app-data.js
    ============================================================ */
 
 const ROLE_TEXT = {
   student: { label: 'البريد الإلكتروني للطالب', hint: 'ادخل بإيميلك اللي الإدارة ضافته.' },
   parent: { label: 'البريد الإلكتروني لولي الأمر', hint: 'لو حسابك مربوط بابنك، هتشوف بياناته على طول.' },
 };
+
+const HOME = { student: 'student.html', parent: 'parent.html', admin: 'admin.html' };
 
 function setRole(role) {
   document.querySelectorAll('.role-tab').forEach((tab) => {
@@ -26,11 +27,6 @@ function showMsg(text, kind) {
   box.className = 'auth-msg show ' + (kind || 'info');
 }
 
-function signIn(email, password, role) {
-  // مكان الربط بقاعدة البيانات لاحقًا.
-  return Promise.resolve({ ok: false, reason: 'backend-not-ready' });
-}
-
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.role-tab').forEach((tab) => {
     tab.addEventListener('click', () => setRole(tab.dataset.role));
@@ -46,26 +42,33 @@ document.addEventListener('DOMContentLoaded', () => {
     e.preventDefault();
     const email = (document.getElementById('email').value || '').trim();
     const password = document.getElementById('password').value || '';
-    const role = document.getElementById('roleInput').value;
+    const wanted = document.getElementById('roleInput').value;
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-      showMsg('اكتب إيميل صحيح من فضلك.', 'error');
-      return;
-    }
-    if (password.length < 6) {
-      showMsg('كلمة السر لازم تكون ٦ حروف أو أكتر.', 'error');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { showMsg('اكتب إيميل صحيح من فضلك.', 'error'); return; }
+    if (password.length < 6) { showMsg('كلمة السر لازم تكون ٦ حروف أو أكتر.', 'error'); return; }
+
+    const btn = form.querySelector('button[type="submit"]');
+    if (btn) { btn.disabled = true; btn.textContent = 'جاري الدخول...'; }
+
+    const res = await BasmaData.signIn(email, password);
+
+    if (btn) { btn.disabled = false; btn.textContent = 'دخول'; }
+
+    if (!res.ok) {
+      if (res.reason === 'backend-not-ready') {
+        showMsg('الدخول لسه مش متفعّل. الإدارة بتربط حسابات الأكاديمية دلوقتي — كلّمهم وهيتم تفعيل حسابك.', 'info');
+      } else {
+        showMsg('الإيميل أو كلمة السر غلط، أو الحساب لسه مضافش من الإدارة.', 'error');
+      }
       return;
     }
 
-    const result = await signIn(email, password, role);
-    if (result.ok) {
-      location.href = role === 'parent' ? 'parent.html' : 'student.html';
+    const role = await BasmaData.roleOf(res.uid);
+    if (!role) {
+      showMsg('الإيميل ده مش مضاف في الأكاديمية. كلّم الإدارة عشان تضيف حسابك.', 'error');
+      await BasmaData.signOut();
       return;
     }
-    if (result.reason === 'backend-not-ready') {
-      showMsg('الدخول لسه مش متفعّل. الإدارة بتربط حسابات الأكاديمية دلوقتي — كلّمهم وهيتم تفعيل حسابك.', 'info');
-      return;
-    }
-    showMsg('الإيميل أو كلمة السر غلط، أو الحساب لسه مضافش من الإدارة.', 'error');
+    location.href = HOME[role] || 'index.html';
   });
 });
