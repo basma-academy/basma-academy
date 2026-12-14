@@ -5,7 +5,17 @@
 function el(id) { return document.getElementById(id); }
 
 async function render() {
-  const student = await BasmaData.getStudent('child');
+  let student;
+  if (BasmaData.isMock) {
+    student = await BasmaData.getStudent('child');
+  } else {
+    const user = await BasmaData.currentUser();
+    if (!user) { location.href = 'login.html'; return; }
+    const me = await BasmaData.db.collection('basma_parents').doc(user.uid).get();
+    const childUid = me.exists ? (me.data().studentUids || [])[0] : null;
+    student = childUid ? await BasmaData.getStudent(childUid) : null;
+    if (!student) { document.body.innerHTML = '<div class="container" style="padding:60px 20px;text-align:center">مفيش طالب مربوط بحسابك. كلّم إدارة الأكاديمية.</div>'; return; }
+  }
   const exams = await BasmaData.getExams(student.year);
   const schedule = await BasmaData.getSchedule(student.year);
   const teachers = await BasmaData.getTeachers();
