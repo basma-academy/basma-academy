@@ -46,6 +46,7 @@ const TEACHERS = [
 let LIVE_TIPS = null;
 let LIVE_TEACHERS = null;
 let LIVE_SETTINGS = null;
+let LIVE_HERO = null;
 
 async function loadLive() {
   if (typeof BasmaData === 'undefined' || typeof BasmaData.init !== 'function') return;
@@ -58,6 +59,7 @@ async function loadLive() {
     if (teachers && teachers.length) LIVE_TEACHERS = teachers;
     const settings = await BasmaData.getSettings();
     if (settings && settings.length) LIVE_SETTINGS = settings;
+    if (typeof BasmaData.getHero === 'function') LIVE_HERO = await BasmaData.getHero();
   } catch (e) {}
 }
 
@@ -77,6 +79,32 @@ function applySettings() {
     if (!line) { line = document.createElement('p'); line.id = 'contactLine'; host.appendChild(line); }
     line.textContent = 'للتواصل: ' + [phone, email].filter(Boolean).join(' · ');
   }
+}
+
+/* ---------- فيديو الهيرو (يتحمّل بس لما يضغط المستخدم) ---------- */
+function applyHeroVideo() {
+  if (!LIVE_HERO || !LIVE_HERO.videoUrl) return;
+  const shot = document.getElementById('heroShot');
+  const photo = document.getElementById('heroPhoto');
+  const play = document.getElementById('heroPlay');
+  if (!shot || !play) return;
+  if (LIVE_HERO.poster && photo) photo.src = LIVE_HERO.poster;
+  play.hidden = false;
+  play.addEventListener('click', () => {
+    const url = String(LIVE_HERO.videoUrl).trim();
+    const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
+    const box = document.createElement('div');
+    box.className = 'hero-video';
+    if (yt) {
+      box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&rel=0" title="فيديو الأكاديمية" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+    } else {
+      box.innerHTML = `<video controls playsinline preload="metadata"${LIVE_HERO.poster ? ` poster="${LIVE_HERO.poster}"` : ''}><source src="${url}"></video>`;
+    }
+    const mark = shot.querySelector('.hero-mark');
+    shot.innerHTML = '';
+    shot.appendChild(box);
+    if (mark) shot.appendChild(mark);
+  }, { once: true });
 }
 
 /* ---------- نصيحة اليوم ---------- */
@@ -198,6 +226,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   await loadLive();
   applySettings();
   renderTips();
+  applyHeroVideo();
   renderStages();
   renderSubjects();
   renderTeachers();
