@@ -239,6 +239,36 @@ const BasmaData = {
 };
 
 
+/* ---------- نسخة بيانات الابن لولي الأمر ----------
+   القواعد ما تسمح لولي الأمر يقرأ مستند ابنه، فالمدير يكتب نسخة
+   مختصرة من بيانات الابن جوه مستند ولي الأمر نفسه. */
+BasmaData.buildMirror = async function (student) {
+  if (!this.init() || !student) return null;
+  let exams = [];
+  try { exams = await byYear('basma_exams', student.year); } catch (e) { exams = []; }
+  let grades = [];
+  try {
+    const g = await col('basma_grades').where('studentUid', '==', student.id).get();
+    grades = g.docs.map((d) => d.data());
+  } catch (e) { grades = []; }
+  const byExam = {};
+  grades.forEach((g) => { byExam[g.examId] = g.score; });
+  const scored = exams.map((e) => Object.assign({}, e, { score: byExam[e.id] || 0 }));
+  let schedule = []; try { schedule = await byYear('basma_schedule', student.year); } catch (e) {}
+  let books = []; try { books = await byYear('basma_books', student.year); } catch (e) {}
+  let teachers = []; try { teachers = await this.getTeachers(); } catch (e) {}
+  let answers = [];
+  try {
+    const qs = await this.getQuestions();
+    answers = qs.filter((q) => q.studentUid === student.id && q.reply)
+      .map((q) => ({ subject: q.subject, question: q.text, reply: q.reply, time: q.time || '' }));
+  } catch (e) {}
+  return {
+    child: { name: student.name || '', year: student.year || '', subjects: student.subjects || [] },
+    exams: scored, schedule, books, teachers, answers, updatedAt: Date.now(),
+  };
+};
+
 /* ---------- كتابة عامة (للوحة) ---------- */
 BasmaData.saveDoc = async function (collectionName, data, id) {
   if (!this.init()) return { ok: false, reason: 'mock' };
