@@ -93,8 +93,10 @@ async function renderChat(year) {
   const rows = await BasmaData.getMessages(year);
   el('chatBox').innerHTML = rows.map((m) => `
     <div class="msg ${m.role === 'teacher' ? 'teacher' : (m.role === 'me' ? 'me' : 'student')}">
-      <span class="msg-meta">${m.from} · ${m.time}</span>
-      ${m.text}
+      <span class="msg-meta">${m.from || ''} · ${m.time || ''}</span>
+      ${m.text ? `<div>${m.text}</div>` : ''}
+      ${m.imageUrl ? `<img src="${m.imageUrl}" alt="صورة في الشات" style="max-width:100%;border-radius:10px;margin-top:6px">` : ''}
+      ${m.audioUrl ? `<audio controls src="${m.audioUrl}" style="margin-top:6px;max-width:100%"></audio>` : ''}
     </div>`).join('');
   el('chatBox').scrollTop = el('chatBox').scrollHeight;
 
@@ -133,7 +135,7 @@ function setupChat() {
     const input = el('chatInput');
     const text = (input.value || '').trim();
     if (!text) return;
-    await BasmaData.sendMessage({ text });
+    await BasmaData.sendMessage({ text, year: STUDENT.year, from: STUDENT.name, role: 'me' });
     input.value = '';
     renderChat(STUDENT.year);
   };
@@ -141,14 +143,51 @@ function setupChat() {
   el('chatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
 
   el('btnImage').addEventListener('click', () => el('imageInput').click());
-  el('imageInput').addEventListener('change', () => {
+  el('imageInput').addEventListener('change', async () => {
     const f = el('imageInput').files[0];
     if (!f) return;
-    if (f.size > 700 * 1024) { basmaToast('الصورة كبيرة، خلّها أقل من ٧٠٠ كيلو', 'error'); return; }
-    basmaToast('الصورة جاهزة للإرسال (تترفع بعد ربط قاعدة البيانات)');
+    try {
+      basmaToast('جاري إرسال الصورة...');
+      const dataUrl = await BasmaData.compressImage(f, 900, 0.7);
+      await BasmaData.sendMessage({ text: '', imageUrl: dataUrl, year: STUDENT.year, from: STUDENT.name, role: 'me' });
+      basmaToast('انرسلت الصورة');
+      renderChat(STUDENT.year);
+    } catch (err) {
+      basmaToast('ما قدرنا نرسل الصورة، جرّب صورة ثانية', 'error');
+    }
     el('imageInput').value = '';
   });
-  el('btnVoice').addEventListener('click', () => basmaToast('تسجيل الصوت يتفعّل بعد ربط قاعدة البيانات'));
+  el('btnVoice').addEventListener('click', async () => {
+    if (el('btnVoice').dataset.rec === '1') { el('btnVoice').dataset.rec = '0'; if (window._rec) window._rec.stop(); return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) { basmaToast('جهازك ما يدعم تسجيل الصوت', 'error'); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const rec = new MediaRecorder(stream, { audioBitsPerSecond: 24000 });
+      const chunks = [];
+      rec.ondataavailable = (ev) => chunks.push(ev.data);
+      rec.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        el('btnVoice').dataset.rec = '0';
+        el('btnVoice').style.color = '';
+        const blob = new Blob(chunks, { type: 'audio/webm' });
+        if (blob.size > 700 * 1024) { basmaToast('التسجيل طويل، خلّه أقل من دقيقة', 'error'); return; }
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+          await BasmaData.sendMessage({ text: '', audioUrl: reader.result, year: STUDENT.year, from: STUDENT.name, role: 'me' });
+          basmaToast('انرسل التسجيل');
+          renderChat(STUDENT.year);
+        };
+        reader.readAsDataURL(blob);
+      };
+      window._rec = rec;
+      rec.start();
+      el('btnVoice').dataset.rec = '1';
+      el('btnVoice').style.color = '#D2603F';
+      basmaToast('جاري التسجيل... اضغط الزر مرة ثانية عشان توقف');
+    } catch (err) {
+      basmaToast('ما قدرنا نوصّل للمايك', 'error');
+    }
+  });
 }
 
 function setupAsk() {
@@ -166,7 +205,7 @@ function setupAsk() {
     e.preventDefault();
     const text = (el('askText').value || '').trim();
     if (text.length < 5) { basmaToast('اكتب سؤالك بالتفصيل', 'error'); return; }
-    await BasmaData.askTeacher({ subject: el('askSubject').value, text });
+    await BasmaData.askTeacher({ subject: el('askSubject').value, text, year: STUDENT.year, student: STUDENT.name });
     el('askText').value = '';
     close();
     basmaToast('تم إرسال سؤالك للمدرس والإدارة');
