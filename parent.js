@@ -1,5 +1,5 @@
 /* ============================================================
-   خانة ولي الأمر — بيشوف كل حاجة عن ابنه
+   خانة ولي الأمر — يشوف كل شي عن ابنه
    ============================================================ */
 
 function el(id) { return document.getElementById(id); }
@@ -14,7 +14,7 @@ async function render() {
     const me = await BasmaData.db.collection('basma_parents').doc(user.uid).get();
     const childUid = me.exists ? (me.data().studentUids || [])[0] : null;
     student = childUid ? await BasmaData.getStudent(childUid) : null;
-    if (!student) { document.body.innerHTML = '<div class="container" style="padding:60px 20px;text-align:center">مفيش طالب مربوط بحسابك. كلّم إدارة الأكاديمية.</div>'; return; }
+    if (!student) { document.body.innerHTML = '<div class="container" style="padding:60px 20px;text-align:center">ما فيه طالب مربوط بحسابك. كلّم إدارة الأكاديمية.</div>'; return; }
   }
   const exams = await BasmaData.getExams(student.year);
   const schedule = await BasmaData.getSchedule(student.year);
@@ -81,7 +81,7 @@ async function render() {
   el('answersList').innerHTML = `
     <div class="row-item">
       <div class="row-main">
-        <h3>امتحان تجريبي — رياضيات</h3>
+        <h3>اختبار تجريبي — رياضيات</h3>
         <p>٣ أسئلة · آخر محاولة: أمس · النتيجة ٢ من ٣</p>
       </div>
       <span class="tag green">اتسلّم</span>
