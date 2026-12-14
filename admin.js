@@ -76,6 +76,8 @@ const SECTIONS = [
       { k: 'type', label: 'النوع', type: 'select', options: ['أسبوعي', 'شهري', 'نهائي'] },
       { k: 'date', label: 'التاريخ', type: 'text' },
       { k: 'marks', label: 'الدرجة الكاملة', type: 'number' },
+      { k: 'studentEmail', label: 'إيميل الطالب (لما تدخل درجة)', type: 'text' },
+      { k: 'score', label: 'درجة الطالب', type: 'number' },
     ],
     columns: ['year', 'subject', 'title', 'type', 'date', 'marks'],
     source: () => BasmaData.getExams('all'),
@@ -137,6 +139,7 @@ const COLLECTIONS = {
 
 let active = SECTIONS[0];
 let selectedQuestionId = null;
+let selectedExamId = null;
 
 /* نسخة بيانات الابن تتكتب في مستند ولي الأمر بعد أي تعديل */
 async function syncParentMirrors() {
@@ -195,7 +198,9 @@ async function renderTable() {
     const f = active.fields.find((x) => x.k === c);
     return `<th>${f ? f.label : c}</th>`;
   }).join('')}<th>إجراءات</th></tr>`;
-  const extra = active.id === 'questions' ? '<button class="btn btn-ghost" type="button" data-reply="__I__" style="padding:5px 10px;font-size:12px">رد</button> ' : '';
+  let extra = '';
+  if (active.id === 'questions') extra = '<button class="btn btn-ghost" type="button" data-reply="__I__" style="padding:5px 10px;font-size:12px">رد</button> ';
+  if (active.id === 'exams') extra = '<button class="btn btn-ghost" type="button" data-grade="__I__" style="padding:5px 10px;font-size:12px">درجة</button> ';
   el('tableBody').innerHTML = rows.length ? rows.map((r, i) => `
     <tr>${active.columns.map((c) => `<td>${(r[c] === undefined || r[c] === '') ? '—' : r[c]}</td>`).join('')}
     <td>${extra.replace('__I__', i)}<button class="btn btn-ghost" type="button" data-del="${i}" style="padding:5px 10px;font-size:12px">حذف</button></td></tr>`).join('')
@@ -213,6 +218,17 @@ async function renderTable() {
       } else {
         basmaToast('ما نقدر نحذف هذا السجل', 'error');
       }
+    });
+  });
+
+  el('tableBody').querySelectorAll('[data-grade]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const row = rows[Number(b.dataset.grade)];
+      if (!row) return;
+      selectedExamId = row.id;
+      basmaToast('اخترت «' + (row.title || '') + '» — اكتب إيميل الطالب ودرجته واحفظ');
+      el('sectionForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const f = el('f_studentEmail'); if (f) f.focus();
     });
   });
 
@@ -312,6 +328,22 @@ function setupForm() {
 
     const payload = Object.assign({}, data, { createdAt: Date.now() });
     if (payload.marks) payload.marks = Number(payload.marks);
+    if (active.id === 'exams' && selectedExamId) {
+      if (!data.studentEmail || data.score === '') { basmaToast('اكتب إيميل الطالب ودرجته', 'error'); return; }
+      const students = await BasmaData.getStudents();
+      const st = students.find((x) => (x.email || '').toLowerCase() === data.studentEmail.toLowerCase());
+      if (!st) { basmaToast('ما لقينا طالب بهذا الإيميل', 'error'); return; }
+      const scores = {}; scores[st.id] = Number(data.score);
+      const saved = await BasmaData.saveDoc(COLLECTIONS.exams, { scores }, selectedExamId);
+      basmaToast(saved.ok ? 'انحفظت درجة ' + (st.name || '') : 'ما قدرنا نحفظ الدرجة', saved.ok ? '' : 'error');
+      selectedExamId = null;
+      el('sectionForm').reset();
+      renderTable();
+      await syncParentMirrors();
+      return;
+    }
+
+    if (active.id === 'exams') { delete payload.studentEmail; delete payload.score; }
     const docId = active.id === 'content' ? encodeURIComponent(payload.key || '') : null;
     const saved = await BasmaData.saveDoc(COLLECTIONS[active.id], payload, docId);
     basmaToast(saved.ok ? 'انحفظ وظهر على طول' : 'ما قدرنا نحفظ: ' + (saved.error || ''), saved.ok ? '' : 'error');
