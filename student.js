@@ -20,6 +20,10 @@ function setStat(id, value, emptyText) {
 }
 
 /* سطر واضح بدل القائمة الفاضية */
+function rowThumb(src) {
+  return src ? `<img src="${src}" alt="" class="row-thumb">` : '';
+}
+
 function emptyRow(title, note) {
   return `<div class="row-item"><div class="row-main"><h3>${title}</h3><p>${note}</p></div></div>`;
 }
@@ -64,6 +68,7 @@ async function renderBooks(year) {
   const rows = await BasmaData.getBooks(year);
   el('booksList').innerHTML = rows.map((b) => `
     <div class="row-item">
+      ${rowThumb(b.image)}
       <span class="tag">${b.type}</span>
       <div class="row-main">
         <h3>${b.title}</h3>
@@ -82,6 +87,7 @@ async function renderExams(year) {
 
   el('examsList').innerHTML = (rows.length ? rows.map((r) => `
     <div class="row-item">
+      ${rowThumb(r.image)}
       <div class="row-main">
         <h3>${r.title}</h3>
         <p>${r.subject} · ${r.type} · ${r.date}</p>
@@ -103,6 +109,7 @@ async function renderReview(year) {
   const rows = await BasmaData.getReview(year);
   el('reviewList').innerHTML = rows.map((r) => `
     <div class="row-item">
+      ${rowThumb(r.image)}
       <span class="tag ${r.type === 'تسجيل' ? 'orange' : ''}">${r.type}</span>
       <div class="row-main">
         <h3>${r.title}</h3>
