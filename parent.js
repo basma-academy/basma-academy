@@ -22,8 +22,23 @@ async function loadView() {
   const me = await BasmaData.db.collection('basma_parents').doc(user.uid).get();
   if (!me.exists) return null;
   const d = me.data();
-  if (d.mirror && d.mirror.child) return d.mirror;
-  return { child: null };
+  if (!(d.mirror && d.mirror.child)) return { child: null };
+  const view = d.mirror;
+  // الدرجات تتقرأ لايف من basma_grades عشان الرقم ما يبقى قديم على ولي الأمر
+  const childUid = (d.studentUids || [])[0];
+  if (childUid) {
+    try {
+      const g = await BasmaData.db.collection('basma_grades').where('studentUid', '==', childUid).get();
+      const byExam = {};
+      g.docs.forEach((doc) => { byExam[doc.data().examId] = doc.data().score; });
+      if (Object.keys(byExam).length && Array.isArray(view.exams)) {
+        view.exams = view.exams.map((e) => Object.assign({}, e, {
+          score: byExam[e.id] !== undefined ? byExam[e.id] : e.score,
+        }));
+      }
+    } catch (e) { /* لو فشلت القراءة نعرض النسخة المحفوظة */ }
+  }
+  return view;
 }
 
 function emptyRow(text) {
