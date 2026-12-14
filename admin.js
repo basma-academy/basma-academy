@@ -25,7 +25,7 @@ const SECTIONS = [
       { k: 'name', label: 'اسم ولي الأمر', type: 'text', required: true },
       { k: 'email', label: 'إيميل ولي الأمر', type: 'email', required: true },
       { k: 'password', label: 'كلمة السر المبدئية', type: 'password', required: true },
-      { k: 'students', label: 'الطلاب المرتبطين (أسماء مفصولة بفاصلة)', type: 'text', required: true },
+      { k: 'students', label: 'إيميلات الطلاب المرتبطين (افصل بينها بفاصلة)', type: 'text', required: true },
     ],
     columns: ['name', 'email', 'students'],
     source: () => BasmaData.getParents(),
@@ -234,7 +234,26 @@ function setupForm() {
           parentEmail: data.parent || '', role: 'student', createdAt: Date.now(),
         };
       } else {
-        payload = { name: data.name, email: data.email, studentUids: [], role: 'parent', createdAt: Date.now() };
+        const tokens = String(data.students || '').split(/[،,]/).map((x) => x.trim()).filter(Boolean);
+        let all = [];
+        try { all = await BasmaData.getStudents(); } catch (e) { all = []; }
+        const uids = [];
+        const names = [];
+        tokens.forEach((t) => {
+          const hit = all.find((s2) => String(s2.email || '').toLowerCase() === t.toLowerCase() || String(s2.name || '') === t);
+          if (hit) { uids.push(hit.id); names.push(hit.name || hit.email); }
+        });
+        payload = {
+          name: data.name, email: data.email, studentUids: uids,
+          students: names.join('، '), role: 'parent', createdAt: Date.now(),
+        };
+        if (!uids.length) {
+          basmaToast('انشئ الحساب بس ما لقينا الطلاب: تأكد من إيميل الطالب', 'error');
+          await BasmaData.saveDoc(COLLECTIONS[active.id], payload, acc.uid);
+          el('sectionForm').reset();
+          renderTable();
+          return;
+        }
       }
       const saved = await BasmaData.saveDoc(COLLECTIONS[active.id], payload, acc.uid);
       basmaToast(saved.ok ? 'تم إنشاء الحساب وحفظ البيانات' : 'انشئ الحساب بس الحفظ فشل', saved.ok ? '' : 'error');
