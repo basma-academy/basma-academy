@@ -1,5 +1,5 @@
 /* ============================================================
-   لوحة المدير — كل حاجة من غير كود
+   لوحة المدير — كل شي بدون كود
    ============================================================ */
 
 const YEARS = ['أول متوسط', 'ثاني متوسط', 'ثالث متوسط', 'أول ثانوي', 'ثاني ثانوي', 'ثالث ثانوي'];
@@ -68,11 +68,11 @@ const SECTIONS = [
     source: () => BasmaData.getBooks('all'),
   },
   {
-    id: 'exams', label: 'الامتحانات والدرجات',
+    id: 'exams', label: 'الاختبارات والدرجات',
     fields: [
       { k: 'year', label: 'السنة', type: 'select', options: YEARS, required: true },
       { k: 'subject', label: 'المادة', type: 'select', options: SUBJECT_OPTS, required: true },
-      { k: 'title', label: 'عنوان الامتحان', type: 'text', required: true },
+      { k: 'title', label: 'عنوان الاختبار', type: 'text', required: true },
       { k: 'type', label: 'النوع', type: 'select', options: ['أسبوعي', 'شهري', 'نهائي'] },
       { k: 'date', label: 'التاريخ', type: 'text' },
       { k: 'marks', label: 'الدرجة الكاملة', type: 'number' },
@@ -113,7 +113,7 @@ const SECTIONS = [
     ]),
   },
   {
-    id: 'questions', label: 'طلبات «سؤال للمدرس»',
+    id: 'questions', label: 'طلبات «اسأل المدرس»',
     fields: [
       { k: 'reply', label: 'ردك على الطالب', type: 'textarea' },
     ],
@@ -171,11 +171,11 @@ async function renderTable() {
   el('tableBody').innerHTML = rows.length ? rows.map((r, i) => `
     <tr>${active.columns.map((c) => `<td>${(r[c] === undefined || r[c] === '') ? '—' : r[c]}</td>`).join('')}
     <td><button class="btn btn-ghost" type="button" data-del="${i}" style="padding:5px 10px;font-size:12px">حذف</button></td></tr>`).join('')
-    : `<tr><td colspan="${active.columns.length + 1}">مفيش بيانات لسه.</td></tr>`;
+    : `<tr><td colspan="${active.columns.length + 1}">ما فيه بيانات للحين.</td></tr>`;
 
   el('tableBody').querySelectorAll('[data-del]').forEach((b) => {
     b.addEventListener('click', () => {
-      basmaToast('الحذف هيتفعّل بعد ربط قاعدة البيانات');
+      basmaToast('الحذف يتفعّل بعد ربط قاعدة البيانات');
     });
   });
 }
@@ -197,8 +197,8 @@ function setupForm() {
     if (requiredMissing) { basmaToast('كمّل الحقول المطلوبة', 'error'); return; }
 
     if (active.id === 'chat') await BasmaData.sendMessage({ text: data.text, from: 'الإدارة', role: 'teacher' });
-    else if (active.id === 'questions') basmaToast('الرد هيتسجل بعد ربط قاعدة البيانات');
-    else basmaToast('اتحفظ في نسخة المعاينة: ' + (data.name || data.title || data.text || data.value || ''));
+    else if (active.id === 'questions') basmaToast('الرد ينحفظ بعد ربط قاعدة البيانات');
+    else basmaToast('انحفظ في نسخة المعاينة: ' + (data.name || data.title || data.text || data.value || ''));
 
     el('sectionForm').reset();
     renderTable();
