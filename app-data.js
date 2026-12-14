@@ -5,7 +5,7 @@
    - USE_FIREBASE = true  → Firestore الحقيقي (collections بتبدأ بـ basma_)
    ============================================================ */
 
-const USE_FIREBASE = false;
+const USE_FIREBASE = true;
 
 /* ---------- تهيئة Firebase ---------- */
 let FB_APP = null, FB_AUTH = null, FB_DB = null;
@@ -234,6 +234,59 @@ const BasmaData = {
     await col('basma_grades').add({ studentUid: u ? u.uid : null, examId, score, total: questions.length, submittedAt: Date.now() });
     return { score, total: questions.length };
   },
+};
+
+
+/* ---------- كتابة عامة (للوحة) ---------- */
+BasmaData.saveDoc = async function (collectionName, data, id) {
+  if (!this.init()) return { ok: false, reason: 'mock' };
+  try {
+    const ref = id ? col(collectionName).doc(id) : col(collectionName).doc();
+    await ref.set(Object.assign({}, data, { updatedAt: Date.now() }), { merge: true });
+    return { ok: true, id: ref.id };
+  } catch (e) { return { ok: false, error: e.message }; }
+};
+
+BasmaData.removeDoc = async function (collectionName, id) {
+  if (!this.init()) return { ok: false };
+  try { await col(collectionName).doc(id).delete(); return { ok: true }; }
+  catch (e) { return { ok: false, error: e.message }; }
+};
+
+/* ---------- إنشاء حساب طالب/ولي أمر ----------
+   الحساب ينشأ من جلسة المدير عبر تطبيق Firebase ثانوي،
+   عشان المدير ما يخرجش من حسابه. */
+BasmaData.createAccount = async function (email, password) {
+  if (!this.init()) return { ok: false, reason: 'mock' };
+  try {
+    const secondary = firebase.initializeApp(window.BASMA_FIREBASE, 'secondary-' + Date.now());
+    const cred = await secondary.auth().createUserWithEmailAndPassword(email, password);
+    const uid = cred.user.uid;
+    await secondary.auth().signOut();
+    await secondary.delete();
+    return { ok: true, uid };
+  } catch (e) {
+    return { ok: false, error: e.code || e.message };
+  }
+};
+
+/* ---------- رفع صورة مضغوطة (base64) ---------- */
+BasmaData.compressImage = function (file, maxSide, quality) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const scale = Math.min(1, (maxSide || 900) / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL('image/jpeg', quality || 0.72));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+    img.src = url;
+  });
 };
 
 /* ---------- أدوات مشتركة ---------- */
