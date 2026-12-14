@@ -184,7 +184,7 @@ table.data tr:last-child td { border-bottom: 0; }
 /* الأرقام في كروت الإحصاء: ما نعرض شرطة، نعرض حالة واضحة */
 .stat-card b.is-empty { font-size: 14px; font-weight: 600; color: #6B6F86; }
 /* نمنع الكروت إنها تمدّد الصفحة على الجوال */
-.stat-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.stat-cards { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .stat-card { min-width: 0; }
 .stat-card b { display: block; overflow-wrap: anywhere; }
 .stat-card b.is-long { font-size: 16px; }
