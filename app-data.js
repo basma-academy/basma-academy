@@ -174,13 +174,15 @@ const BasmaData = {
   },
   async getMessages(year) {
     if (!this.init()) return MOCK.messages;
-    const snap = await col('basma_messages').where('year', '==', year).orderBy('createdAt', 'asc').limit(100).get();
-    return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+    const snap = await col('basma_messages').where('year', '==', year).limit(100).get();
+    return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()))
+      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
   },
   async getQuestions() {
     if (!this.init()) return MOCK.questions;
-    const snap = await col('basma_questions').orderBy('createdAt', 'desc').limit(100).get();
-    return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+    const snap = await col('basma_questions').limit(100).get();
+    return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()))
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   },
   async getStudents() {
     if (!this.init()) return MOCK.students;
