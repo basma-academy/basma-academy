@@ -131,6 +131,13 @@ const SECTIONS = [
   },
 ];
 
+const COLLECTIONS = {
+  students: 'basma_students', parents: 'basma_parents', teachers: 'basma_teachers',
+  schedule: 'basma_schedule', books: 'basma_books', exams: 'basma_exams',
+  review: 'basma_review', tips: 'basma_tips', content: 'basma_settings',
+  chat: 'basma_messages', questions: 'basma_questions',
+};
+
 let active = SECTIONS[0];
 
 function el(id) { return document.getElementById(id); }
@@ -175,7 +182,14 @@ async function renderTable() {
 
   el('tableBody').querySelectorAll('[data-del]').forEach((b) => {
     b.addEventListener('click', () => {
-      basmaToast('الحذف يتفعّل بعد ربط قاعدة البيانات');
+      if (rows[i] && rows[i].id) {
+        BasmaData.removeDoc(COLLECTIONS[active.id], rows[i].id).then((r) => {
+          basmaToast(r.ok ? 'انحذف' : 'ما قدرنا نحذف', r.ok ? '' : 'error');
+          renderTable();
+        });
+      } else {
+        basmaToast('ما نقدر نحذف هذا السجل', 'error');
+      }
     });
   });
 }
@@ -196,10 +210,48 @@ function setupForm() {
     const requiredMissing = active.fields.some((f) => f.required && !data[f.k]);
     if (requiredMissing) { basmaToast('كمّل الحقول المطلوبة', 'error'); return; }
 
-    if (active.id === 'chat') await BasmaData.sendMessage({ text: data.text, from: 'الإدارة', role: 'teacher' });
-    else if (active.id === 'questions') basmaToast('الرد ينحفظ بعد ربط قاعدة البيانات');
-    else basmaToast('انحفظ في نسخة المعاينة: ' + (data.name || data.title || data.text || data.value || ''));
+    if (active.id === 'chat') {
+      const ok = await BasmaData.sendMessage({ text: data.text, from: 'الإدارة', role: 'teacher', year: data.year });
+      basmaToast(ok ? 'انرسلت الرسالة للجروب' : 'ما قدرنا نرسل، جرّب مرة ثانية', ok ? '' : 'error');
+      el('sectionForm').reset();
+      renderTable();
+      return;
+    }
 
+    if (active.id === 'students' || active.id === 'parents') {
+      if (!data.password || data.password.length < 6) { basmaToast('كلمة السر لازم ٦ أحرف على الأقل', 'error'); return; }
+      const acc = await BasmaData.createAccount(data.email, data.password);
+      if (!acc.ok) {
+        const msg = acc.error === 'auth/email-already-in-use' ? 'الإيميل ذا مسجّل قبل كذا' : 'ما قدرنا ننشئ الحساب: ' + (acc.error || '');
+        basmaToast(msg, 'error');
+        return;
+      }
+      let payload;
+      if (active.id === 'students') {
+        payload = {
+          name: data.name, email: data.email, year: data.year,
+          subjects: (data.subjects || '').split('،').join(',').split(',').map((x) => x.trim()).filter(Boolean),
+          parentEmail: data.parent || '', role: 'student', createdAt: Date.now(),
+        };
+      } else {
+        payload = { name: data.name, email: data.email, studentUids: [], role: 'parent', createdAt: Date.now() };
+      }
+      const saved = await BasmaData.saveDoc(COLLECTIONS[active.id], payload, acc.uid);
+      basmaToast(saved.ok ? 'تم إنشاء الحساب وحفظ البيانات' : 'انشئ الحساب بس الحفظ فشل', saved.ok ? '' : 'error');
+      el('sectionForm').reset();
+      renderTable();
+      return;
+    }
+
+    if (active.id === 'questions') {
+      basmaToast('اختر الطلب من الجدول واكتب الرد');
+      return;
+    }
+
+    const payload = Object.assign({}, data, { createdAt: Date.now() });
+    if (payload.marks) payload.marks = Number(payload.marks);
+    const saved = await BasmaData.saveDoc(COLLECTIONS[active.id], payload);
+    basmaToast(saved.ok ? 'انحفظ وظهر على طول' : 'ما قدرنا نحفظ: ' + (saved.error || ''), saved.ok ? '' : 'error');
     el('sectionForm').reset();
     renderTable();
   });
@@ -207,7 +259,13 @@ function setupForm() {
   el('resetBtn').addEventListener('click', () => el('sectionForm').reset());
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!BasmaData.isMock) {
+    const user = await BasmaData.currentUser();
+    if (!user) { location.href = 'login.html'; return; }
+    const role = await BasmaData.roleOf(user.uid);
+    if (role !== 'admin') { location.href = 'login.html'; return; }
+  }
   renderNav();
   renderSection();
   setupForm();
