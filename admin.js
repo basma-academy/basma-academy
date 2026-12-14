@@ -98,7 +98,7 @@ const SECTIONS = [
       { k: 'text', label: 'النصيحة', type: 'textarea', required: true },
     ],
     columns: ['text'],
-    source: () => Promise.resolve([{ text: 'خصّص ٢٥ دقيقة كل يوم لمراجعة اللي أخدته.' }, { text: 'اكتب الأسئلة اللي وقفت عندها واسأل المدرس عليها.' }]),
+    source: () => BasmaData.getTips(),
   },
   {
     id: 'content', label: 'نصوص وصور الصفحة',
@@ -107,10 +107,7 @@ const SECTIONS = [
       { k: 'value', label: 'النص', type: 'textarea', required: true },
     ],
     columns: ['key', 'value'],
-    source: () => Promise.resolve([
-      { key: 'عنوان الهيرو', value: 'نسيب بصمة في كل خطوة تعليمية' },
-      { key: 'رقم التواصل', value: '—' },
-    ]),
+    source: () => BasmaData.getSettings(),
   },
   {
     id: 'questions', label: 'طلبات «اسأل المدرس»',
@@ -315,7 +312,8 @@ function setupForm() {
 
     const payload = Object.assign({}, data, { createdAt: Date.now() });
     if (payload.marks) payload.marks = Number(payload.marks);
-    const saved = await BasmaData.saveDoc(COLLECTIONS[active.id], payload);
+    const docId = active.id === 'content' ? encodeURIComponent(payload.key || '') : null;
+    const saved = await BasmaData.saveDoc(COLLECTIONS[active.id], payload, docId);
     basmaToast(saved.ok ? 'انحفظ وظهر على طول' : 'ما قدرنا نحفظ: ' + (saved.error || ''), saved.ok ? '' : 'error');
     el('sectionForm').reset();
     renderTable();
