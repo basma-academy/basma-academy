@@ -11,8 +11,12 @@ function setStat(id, value, emptyText) {
   const node = el(id);
   if (!node) return;
   const isEmpty = value === null || value === undefined || value === '' || value === 0 || value === '٠';
-  if (isEmpty) { node.textContent = emptyText; node.classList.add('is-empty'); }
-  else { node.textContent = value; node.classList.remove('is-empty'); }
+  if (isEmpty) { node.textContent = emptyText; node.classList.add('is-empty'); node.classList.remove('is-long'); }
+  else {
+    node.textContent = value;
+    node.classList.remove('is-empty');
+    node.classList.toggle('is-long', String(value).length > 6);
+  }
 }
 
 function renderHeader(student) {
