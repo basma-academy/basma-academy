@@ -199,6 +199,11 @@ const BasmaData = {
     const snap = await col('basma_teachers').get();
     return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
   },
+  async getSettings() {
+    if (!this.init()) return [];
+    const snap = await col('basma_settings').get();
+    return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+  },
   async getTips() {
     if (!this.init()) return MOCK.tips;
     const snap = await col('basma_tips').get();
