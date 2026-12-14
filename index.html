@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أكاديمية بصمة للتعليم | متوسط وثانوي</title>
+<meta name="description" content="أكاديمية بصمة للتعليم: دروس ومراجعات وامتحانات أسبوعية وشهرية لطلاب المرحلة المتوسطة والثانوية، مع مدرسين متخصصين ومتابعة يومية لولي الأمر.">
+<meta property="og:title" content="أكاديمية بصمة للتعليم">
+<meta property="og:description" content="دروس ومراجعات وامتحانات ومتابعة يومية، من أول متوسط لحد ثالث ثانوي.">
+<meta property="og:type" content="website">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== Header ===== -->
+<header class="site-header" id="top">
+  <div class="container header-inner">
+    <!-- الشعار الرسمي: logo.svg للخلفيات الفاتحة و logo-light.svg للخلفيات الغامقة -->
+    <a class="brand" href="#top" aria-label="أكاديمية بصمة للتعليم">
+      <img src="logo.svg" alt="أكاديمية بصمة للتعليم" class="brand-logo" width="176" height="52">
+    </a>
+
+    <nav class="nav" id="mainNav" aria-label="القائمة الرئيسية">
+      <a href="#about">مين إحنا</a>
+      <a href="#stages">المراحل</a>
+      <a href="#services">خدماتنا</a>
+      <a href="#subjects">المواد</a>
+      <a href="#teachers">المدرسين</a>
+      <a href="#contact">تواصل معنا</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="btn btn-ghost" href="login.html">تسجيل الدخول</a>
+      <a class="btn btn-primary" href="login.html#signup">ابدأ معنا</a>
+    </div>
+
+    <button class="nav-toggle" id="navToggle" aria-label="فتح القائمة" aria-expanded="false" aria-controls="mainNav">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===== Hero ===== -->
+  <section class="hero">
+    <div class="hero-pattern" aria-hidden="true"></div>
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <span class="pill">أكاديمية بصمة للتعليم · متوسط وثانوي</span>
+        <h1>نسيب <span class="accent">بصمة</span> في كل خطوة تعليمية</h1>
+        <p class="lead">دروس ومراجعات وامتحانات أسبوعية وشهرية، ومتابعة يومية لولي الأمر، من أول متوسط لحد ثالث ثانوي. كل حاجة الطالب محتاجها في مكان واحد، وكل التفاصيل واضحة لولي الأمر.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="#services">اكتشف خدماتنا</a>
+          <a class="btn btn-outline btn-lg" href="#about">تعرف علينا</a>
+        </div>
+        <ul class="hero-points">
+          <li><span class="dot"></span> ٦ مراحل دراسية</li>
+          <li><span class="dot"></span> مدرسين متخصصين</li>
+          <li><span class="dot"></span> متابعة لولي الأمر</li>
+        </ul>
+      </div>
+
+      <div class="hero-art">
+        <img class="hero-photo" src="hero.jpg" alt="طلاب أكاديمية بصمة مع مدرسهم أثناء الحصة" width="1400" height="933">
+
+        <div class="hero-card hero-card-tip">
+          <div class="tip-label">نصيحة اليوم</div>
+          <p class="tip-text" data-tip>خصّص ٢٥ دقيقة كل يوم لمراجعة اللي أخدته، مش قبل الامتحان بيوم.</p>
+        </div>
+
+        <div class="hero-card hero-card-badge">درجاتك محدّثة</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Stats ===== -->
+  <section class="stats" aria-label="أرقام سريعة">
+    <div class="container stats-inner">
+      <div class="stat"><span class="stat-num">٦</span><span class="stat-label">مراحل دراسية</span></div>
+      <div class="stat"><span class="stat-num">١٠+</span><span class="stat-label">مواد أساسية</span></div>
+      <div class="stat"><span class="stat-num">٤</span><span class="stat-label">خدمات للطالب</span></div>
+      <div class="stat"><span class="stat-num">١٠٠٪</span><span class="stat-label">متابعة لولي الأمر</span></div>
+    </div>
+  </section>
+
+  <!-- ===== About ===== -->
+  <section class="section" id="about">
+    <div class="container about-inner">
+      <div class="about-copy">
+        <span class="eyebrow">مين إحنا</span>
+        <h2>أكاديمية بتشرح، وبتتابع، وبتطمن ولي الأمر</h2>
+        <p>بصمة أكاديمية تعليمية للطلاب في المرحلة المتوسطة والثانوية. بنشرح المنهج بترتيب واضح، بنعمل مراجعة بعد كل حصة، وبنقيس الفهم بامتحانات قصيرة أسبوعية وامتحانات شهرية.</p>
+        <p>ولي الأمر بيدخل بحسابه ويشوف درجات ابنه ومستواه والامتحانات اللي جاوبها والأسئلة اللي وقف عندها، من غير ما يسأل حد.</p>
+        <div class="about-facts">
+          <div class="fact"><strong>بنعمل ايه</strong><span>دروس، مراجعة، امتحانات، متابعة.</span></div>
+          <div class="fact"><strong>لمين</strong><span>من أول متوسط لثالث ثانوي.</span></div>
+          <div class="fact"><strong>إزاي</strong><span>حساب لكل طالب وولي أمر، ولوحة إدارة للأكاديمية.</span></div>
+        </div>
+      </div>
+      <div class="about-art" aria-hidden="true">
+        <div class="about-art-card">
+          <div class="fp-small">
+            <svg viewBox="0 0 120 120" role="presentation"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+              <path d="M60 12c-26 0-46 20-46 46 0 10 3 19 8.6 26.6"/><path d="M60 24c-19 0-34 15-34 34 0 12 6 22.5 15 28.8"/><path d="M60 36c-12 0-22 9.8-22 22 0 9 5.5 16.8 13.3 20.2"/><path d="M60 12c26 0 46 20 46 46 0 10-3 19-8.6 26.6"/><path d="M60 24c19 0 34 15 34 34 0 12-6 22.5-15 28.8"/><path d="M60 36c12 0 22 9.8 22 22 0 9-5.5 16.8-13.3 20.2"/>
+            </g></svg>
+          </div>
+          <ul class="about-art-list">
+            <li>شرح مرتب على المنهج</li>
+            <li>مراجعة بعد كل حصة</li>
+            <li>امتحان أسبوعي قصير</li>
+            <li>تقرير مستوى لولي الأمر</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Services ===== -->
+  <section class="section section-cream" id="services">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">خدماتنا</span>
+        <h2>كل اللي الطالب محتاجه في مكان واحد</h2>
+        <p>أربع خدمات أساسية بتمشي مع الطالب من أول الحصة لحد النتيجة.</p>
+      </div>
+
+      <div class="cards cards-4">
+        <article class="card">
+          <div class="icon-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg>
+          </div>
+          <h3>دروس أسبوعية</h3>
+          <p>حصص منتظمة لكل مادة، بجدول واضح فيه اسم المدرس وميعاد الحصة.</p>
+        </article>
+
+        <article class="card">
+          <div class="icon-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3.2"/></svg>
+          </div>
+          <h3>مراجعة الحصة</h3>
+          <p>ملخصات وتسجيلات ومواد مراجعة يرجع لها الطالب لو نسي حاجة.</p>
+        </article>
+
+        <article class="card">
+          <div class="icon-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-3.5L5 21V5a2 2 0 0 1 2-2z"/><path d="M9 8.5l1.8 1.8L14 7"/></svg>
+          </div>
+          <h3>امتحانات وتقييم</h3>
+          <p>امتحانات أسبوعية وشهرية بأسئلة ودرجات، والنتيجة تظهر للطالب وولي الأمر.</p>
+        </article>
+
+        <article class="card">
+          <div class="icon-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M17 11.5l1.4 1.4L21 10.4"/></svg>
+          </div>
+          <h3>متابعة ولي الأمر</h3>
+          <p>حساب مستقل لولي الأمر يشوف فيه الدرجات والمستوى والامتحانات والأسئلة.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Stages ===== -->
+  <section class="section" id="stages">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">المراحل الدراسية</span>
+        <h2>بنجهز الطالب لمرحلته بالظبط</h2>
+        <p>ست مراحل، كل مرحلة ليها موادها ومدرسينها وجدولها.</p>
+      </div>
+      <div class="stages" id="stagesGrid">
+        <!-- تُملأ من app.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Subjects ===== -->
+  <section class="section section-navy" id="subjects">
+    <div class="container">
+      <div class="section-head section-head-light">
+        <span class="eyebrow eyebrow-light">المواد</span>
+        <h2>مواد المرحلة المتوسطة والثانوية</h2>
+        <p>المواد بتختلف حسب السنة، ولوحة الإدارة بتحدد لكل طالب مواده بالظبط.</p>
+      </div>
+      <div class="subject-chips" id="subjectsGrid">
+        <!-- تُملأ من app.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Teachers ===== -->
+  <section class="section section-cream" id="teachers">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">المدرسين والدكاترة</span>
+        <h2>اللي بيشرحوا فعلًا</h2>
+        <p>كل مدرس ليه صفحته ومواده، والمحتوى بيتحدّث من لوحة الإدارة.</p>
+      </div>
+      <div class="cards cards-3" id="teachersGrid">
+        <!-- تُملأ من app.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Daily tip ===== -->
+  <section class="section tip-section">
+    <div class="container tip-inner">
+      <div>
+        <span class="eyebrow">نصيحة اليوم</span>
+        <h2 class="tip-heading" data-tip>خصّص ٢٥ دقيقة كل يوم لمراجعة اللي أخدته، مش قبل الامتحان بيوم.</h2>
+      </div>
+      <div class="tip-badge">
+        <span class="tip-day" data-tip-day>اليوم</span>
+        <span class="tip-note">نصيحة جديدة كل يوم</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CTA / Contact ===== -->
+  <section class="section" id="contact">
+    <div class="container cta">
+      <div class="cta-copy">
+        <h2>عايز تسجّل ابنك أو تعرف المواعيد؟</h2>
+        <p>الحسابات بتتعمل من إدارة الأكاديمية. ابعتلنا وهنرجعلك بميعاد الحصة والمواد.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-primary btn-lg" href="login.html#signup">سجّل بياناتك</a>
+        <a class="btn btn-outline btn-lg" href="login.html">عندي حساب بالفعل</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== Footer ===== -->
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <img src="logo-light.svg" alt="أكاديمية بصمة للتعليم" class="brand-logo footer-logo" width="176" height="52">
+      <p>أكاديمية بصمة للتعليم — شرح ومراجعة ومتابعة لطلاب المتوسط والثانوي.</p>
+      <div class="social">
+        <a href="#" aria-label="فيسبوك"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.2c0-.9.3-1.5 1.6-1.5H16.5V5.1c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5V11H7v3h2.5v7z"/></svg></a>
+        <a href="#" aria-label="إكس"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 3h3l-6.6 7.6L21.5 21h-5.3l-4.1-5.4L7.3 21H4.2l7-8L3.5 3h5.4l3.8 5 4.8-5zm-1 16h1.6L8 4.6H6.3z"/></svg></a>
+        <a href="#" aria-label="يوتيوب"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 8.2a2.5 2.5 0 0 0-1.8-1.8C18.2 6 12 6 12 6s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 8.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 3.8 2.5 2.5 0 0 0 1.8 1.8C5.8 18 12 18 12 18s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-3.8zM10.2 15V9l5.2 3z"/></svg></a>
+        <a href="#" aria-label="واتساب"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.7 1-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.7c-.1-.2 0-.4.1-.5l.4-.4c.1-.1.2-.3.2-.4s0-.3 0-.4l-.7-1.6c-.2-.4-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.5 4c1.5.6 2.1.6 2.9.5a2.5 2.5 0 0 0 1.6-1.2 2 2 0 0 0 .1-1.2c-.1-.1-.2-.2-.4-.3z"/></svg></a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h3>الأكاديمية</h3>
+      <ul>
+        <li><a href="#about">مين إحنا</a></li>
+        <li><a href="#services">خدماتنا</a></li>
+        <li><a href="#stages">المراحل</a></li>
+        <li><a href="#teachers">المدرسين</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h3>الطلاب</h3>
+      <ul>
+        <li><a href="login.html">تسجيل الدخول</a></li>
+        <li><a href="#subjects">المواد</a></li>
+        <li><a href="#contact">المواعيد</a></li>
+        <li><a href="login.html#signup">حساب جديد</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col footer-news">
+      <h3>خليك على تواصل</h3>
+      <p>سيب إيميلك ونبعتلك مواعيد المجموعات الجديدة.</p>
+      <form class="news-form" id="newsForm" novalidate>
+        <label class="sr-only" for="newsEmail">البريد الإلكتروني</label>
+        <input id="newsEmail" type="email" name="email" placeholder="البريد الإلكتروني" required>
+        <button class="btn btn-primary" type="submit">اشترك</button>
+        <p class="news-msg" id="newsMsg" role="status"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>© <span id="year">2026</span> أكاديمية بصمة للتعليم. كل الحقوق محفوظة.</p>
+    <p>المرحلة المتوسطة والثانوية فقط.</p>
+  </div>
+</footer>
+
+<!-- ===== Welcome modal ===== -->
+<div class="modal" id="welcomeModal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <button class="modal-close" type="button" aria-label="إغلاق" data-close-modal>&times;</button>
+    <div class="modal-fingerprint" aria-hidden="true">
+      <svg viewBox="0 0 120 120" role="presentation"><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round">
+        <path d="M60 12c-26 0-46 20-46 46 0 10 3 19 8.6 26.6"/><path d="M60 24c-19 0-34 15-34 34 0 12 6 22.5 15 28.8"/><path d="M60 36c-12 0-22 9.8-22 22 0 9 5.5 16.8 13.3 20.2"/><path d="M60 12c26 0 46 20 46 46 0 10-3 19-8.6 26.6"/><path d="M60 24c19 0 34 15 34 34 0 12-6 22.5-15 28.8"/><path d="M60 36c12 0 22 9.8 22 22 0 9-5.5 16.8-13.3 20.2"/>
+      </g></svg>
+    </div>
+    <h2 id="welcomeTitle">أهلًا بيك في أكاديمية بصمة</h2>
+    <p class="modal-sub">قولنا إنت مين عشان نوديك للمكان الصح.</p>
+    <div class="modal-choices">
+      <a class="choice" href="login.html#student">
+        <span class="choice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.5 8.5 12 13l9.5-4.5z"/><path d="M6 10.5V15c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/></svg></span>
+        <strong>طالب</strong>
+        <small>موادي، مواعيدي، امتحاناتي</small>
+      </a>
+      <a class="choice" href="login.html#parent">
+        <span class="choice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M16.5 11.5h4M18.5 9.5v4"/></svg></span>
+        <strong>ولي أمر</strong>
+        <small>درجات ابني ومستواه</small>
+      </a>
+    </div>
+    <div class="modal-tip">
+      <span class="tip-label">نصيحة اليوم</span>
+      <p data-tip>خصّص ٢٥ دقيقة كل يوم لمراجعة اللي أخدته، مش قبل الامتحان بيوم.</p>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
