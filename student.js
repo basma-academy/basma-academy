@@ -249,13 +249,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     STUDENT.year = STUDENT.year || '';
     STUDENT.subjects = STUDENT.subjects || [];
   }
+  const safe = async (fn) => { try { await fn(); } catch (e) { console.warn('render', e && e.message); } };
   renderHeader(STUDENT);
-  renderSubjects(STUDENT);
-  await renderSchedule(STUDENT.year);
-  await renderBooks(STUDENT.year);
-  await renderExams(STUDENT.year);
-  await renderReview(STUDENT.year);
-  await renderChat(STUDENT.year);
+  await safe(() => renderSubjects(STUDENT));
+  await safe(() => renderSchedule(STUDENT.year));
+  await safe(() => renderBooks(STUDENT.year));
+  await safe(() => renderExams(STUDENT.year));
+  await safe(() => renderReview(STUDENT.year));
+  await safe(() => renderChat(STUDENT.year));
   setupNav();
   setupChat();
   setupAsk();
