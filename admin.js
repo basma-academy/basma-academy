@@ -410,9 +410,9 @@ function setupPasswordChange() {
 document.addEventListener('DOMContentLoaded', async () => {
   if (!BasmaData.isMock) {
     const user = await BasmaData.currentUser();
-    if (!user) { location.href = 'login.html?role=admin'; return; }
+    if (!user) { location.href = 'login.html?role=admin&v=2'; return; }
     const role = await BasmaData.roleOf(user.uid);
-    if (role !== 'admin') { location.href = 'login.html?role=admin'; return; }
+    if (role !== 'admin') { location.href = 'login.html?role=admin&v=2'; return; }
   }
   renderNav();
   renderSection();
