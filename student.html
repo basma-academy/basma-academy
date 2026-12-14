@@ -33,16 +33,16 @@
 
       <div class="stat-cards" style="margin-bottom:18px">
         <div class="stat-card"><b id="statSubjects">—</b><span>موادك</span></div>
-        <div class="stat-card"><b id="statExams">—</b><span>امتحانات</span></div>
+        <div class="stat-card"><b id="statExams">—</b><span>اختبارات</span></div>
         <div class="stat-card"><b id="statAvg">—</b><span>متوسط الدرجات</span></div>
-        <div class="stat-card"><b id="statNext">—</b><span>الحصة القادمة</span></div>
+        <div class="stat-card"><b id="statNext">—</b><span>الحصة الجاية</span></div>
       </div>
 
       <nav class="side-nav" id="studentNav" aria-label="أقسام خانة الطالب">
         <button data-view="subjects" aria-current="true">المواد</button>
         <button data-view="schedule">المواعيد</button>
         <button data-view="books">الكتب</button>
-        <button data-view="exams">الامتحانات</button>
+        <button data-view="exams">الاختبارات</button>
         <button data-view="review">مراجعة الحصة</button>
         <button data-view="chat">الشات</button>
       </nav>
@@ -73,15 +73,15 @@
         <section class="section-view" id="view-exams">
           <div class="app-grid two">
             <div class="panel">
-              <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-3.5L5 21V5a2 2 0 0 1 2-2z"/><path d="M9 8.5l1.8 1.8L14 7"/></svg></span><h2>امتحاناتي ودرجاتي</h2></div>
+              <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-3.5L5 21V5a2 2 0 0 1 2-2z"/><path d="M9 8.5l1.8 1.8L14 7"/></svg></span><h2>اختباراتي ودرجاتي</h2></div>
               <div class="panel-body"><div class="row-list" id="examsList"></div></div>
             </div>
             <div class="panel" id="quizPanel" hidden>
-              <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M3 12h18"/></svg></span><h2 id="quizTitle">امتحان</h2></div>
+              <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M3 12h18"/></svg></span><h2 id="quizTitle">اختبار</h2></div>
               <div class="panel-body">
                 <form id="quizForm">
                   <div id="quizQuestions"></div>
-                  <button class="btn btn-primary" type="submit">تسليم الامتحان</button>
+                  <button class="btn btn-primary" type="submit">سلّم الاختبار</button>
                 </form>
               </div>
             </div>
@@ -117,12 +117,12 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-3-6z"/></svg>
                   </button>
                 </div>
-                <button class="ask-btn" type="button" id="btnAsk" style="margin-top:10px">سؤال للمدرس</button>
+                <button class="ask-btn" type="button" id="btnAsk" style="margin-top:10px">اسأل المدرس</button>
               </div>
             </div>
 
             <div class="panel">
-              <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/></svg></span><h2>زمايلك في نفس السنة</h2></div>
+              <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/></svg></span><h2>اللي معك في نفس السنة</h2></div>
               <div class="panel-body"><div class="row-list" id="classmatesList"></div></div>
             </div>
           </div>
@@ -138,8 +138,8 @@
   <div class="modal-backdrop" data-close-ask></div>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="askTitle" style="text-align:start">
     <button class="modal-close" type="button" aria-label="إغلاق" data-close-ask>&times;</button>
-    <h2 id="askTitle" style="margin-bottom:6px">سؤال للمدرس</h2>
-    <p class="modal-sub" style="text-align:start">سؤالك هيوصل للمدرس والإدارة على طول، وهيرجعلك رد في الجروب.</p>
+    <h2 id="askTitle" style="margin-bottom:6px">اسأل المدرس</h2>
+    <p class="modal-sub" style="text-align:start">سؤالك يوصل للمدرس والإدارة على طول، والرد يرجع لك في الجروب.</p>
     <form id="askForm" class="field-grid">
       <div>
         <label for="askSubject">المادة</label>
@@ -147,10 +147,10 @@
       </div>
       <div>
         <label for="askText">سؤالك</label>
-        <textarea id="askText" placeholder="اكتب السؤال بالتفصيل..."></textarea>
+        <textarea id="askText" placeholder="اكتب سؤالك بالتفصيل..."></textarea>
       </div>
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">إرسال السؤال</button>
+        <button class="btn btn-primary" type="submit">أرسل السؤال</button>
         <button class="btn btn-ghost" type="button" data-close-ask>إلغاء</button>
       </div>
     </form>
