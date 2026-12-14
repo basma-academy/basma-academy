@@ -219,16 +219,25 @@ const BasmaData = {
 
   /* -------- كتابة -------- */
   async sendMessage(msg) {
-    if (!this.init()) { MOCK.messages.push({ from: 'أنا', role: 'me', text: msg.text, time: 'الآن' }); return true; }
+    if (!this.init()) { MOCK.messages.push({ from: 'أنا', role: 'me', text: msg.text, time: 'الآن' }); return { ok: true }; }
     const u = await this.currentUser();
-    await col('basma_messages').add({
+    const payload = {
       year: msg.year || null, senderUid: u ? u.uid : null, from: msg.from || (u ? u.email : ''),
       role: msg.role || 'student', text: msg.text || '',
       imageUrl: msg.imageUrl || null, audioUrl: msg.audioUrl || null,
+      audioType: msg.audioType || null,
       createdAt: Date.now(),
       time: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }),
-    });
-    return true;
+    };
+    // حد Firestore للمستند ~١ ميجا، فنمنع الإرسال اللي بيفشل
+    const approx = JSON.stringify(payload).length;
+    if (approx > 950000) return { ok: false, reason: 'too-large' };
+    try {
+      await col('basma_messages').add(payload);
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, reason: e && e.message };
+    }
   },
   async askTeacher(q) {
     if (!this.init()) { MOCK.questions.unshift({ student: MOCK.student.name, subject: q.subject, text: q.text, time: 'الآن', status: 'جديد' }); return true; }
