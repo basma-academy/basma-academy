@@ -307,11 +307,15 @@ html { scroll-behavior: smooth; scroll-padding-top: 92px; }
 .hero-mark {
   position: absolute;
   z-index: 3;
-  left: 20px;
-  bottom: 18px;
-  height: 34px;
+  left: 18px;
+  bottom: 16px;
+  height: 30px;
   width: auto;
-  filter: drop-shadow(0 6px 14px rgba(0, 1, 76, .45));
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: rgba(0, 1, 76, .58);
+  box-shadow: 0 8px 22px rgba(0, 1, 76, .35);
+  backdrop-filter: blur(6px);
 }
 .hero-card {
   position: absolute;
@@ -359,8 +363,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 92px; }
 @media (max-width: 560px) {
   .hero-card-tip { position: static; margin-top: 14px; max-width: none; }
   .hero-card-badge { top: 10px; inset-inline-start: 10px; }
-  .hero-photo { aspect-ratio: 4 / 3; object-position: center 40%; }
-  .hero-mark { height: 26px; left: 14px; bottom: 12px; }
+  .hero-photo { aspect-ratio: 16 / 9; object-position: center 45%; }
+  .hero-mark { height: 24px; left: 12px; bottom: 12px; padding: 8px 12px; border-radius: 12px; }
   .hero-glow { width: 78%; left: -18%; bottom: -28%; filter: blur(20px); }
 }
 
@@ -372,7 +376,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 92px; }
     gap: 56px;
   }
   .hero-shot { border-radius: 26px; }
-  .hero-mark { height: 42px; left: 24px; bottom: 22px; }
+  .hero-mark { height: 36px; left: 22px; bottom: 20px; padding: 10px 16px; }
   .hero-card-tip { inset-inline-start: -28px; bottom: 26px; padding: 14px 16px; }
 }
 
