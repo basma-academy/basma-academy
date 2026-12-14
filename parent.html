@@ -32,14 +32,14 @@
     <div class="container">
 
       <div class="stat-cards" style="margin-bottom:18px">
-        <div class="stat-card"><b id="pStatYear">—</b><span>سنة الابن</span></div>
+        <div class="stat-card"><b id="pStatYear">—</b><span>سنة ابنك</span></div>
         <div class="stat-card"><b id="pStatSubjects">—</b><span>عدد المواد</span></div>
         <div class="stat-card"><b id="pStatAvg">—</b><span>متوسط الدرجات</span></div>
         <div class="stat-card"><b id="pStatLevel">—</b><span>تقييم المستوى</span></div>
       </div>
 
       <nav class="side-nav" id="parentNav" aria-label="أقسام خانة ولي الأمر">
-        <button data-view="grades" aria-current="true">الدرجات والامتحانات</button>
+        <button data-view="grades" aria-current="true">الدرجات والاختبارات</button>
         <button data-view="level">مستوى الابن</button>
         <button data-view="subjects">المواد والمدرسين</button>
         <button data-view="answers">الأسئلة اللي جاوبها</button>
@@ -49,11 +49,11 @@
 
         <section class="section-view active" id="view-grades">
           <div class="panel">
-            <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><h2>الامتحانات والدرجات</h2></div>
+            <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><h2>الاختبارات والدرجات</h2></div>
             <div class="panel-body">
               <div class="table-wrap">
                 <table class="data">
-                  <thead><tr><th>الامتحان</th><th>المادة</th><th>النوع</th><th>التاريخ</th><th>الدرجة</th></tr></thead>
+                  <thead><tr><th>الاختبار</th><th>المادة</th><th>النوع</th><th>التاريخ</th><th>الدرجة</th></tr></thead>
                   <tbody id="gradesTable"></tbody>
                 </table>
               </div>
@@ -63,7 +63,7 @@
 
         <section class="section-view" id="view-level">
           <div class="panel">
-            <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span><h2>مستوى الابن في كل مادة</h2></div>
+            <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span><h2>مستوى ابنك في كل مادة</h2></div>
             <div class="panel-body"><div class="row-list" id="levelList"></div></div>
           </div>
         </section>
