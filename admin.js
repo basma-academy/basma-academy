@@ -139,6 +139,29 @@ const COLLECTIONS = {
 };
 
 let active = SECTIONS[0];
+let selectedQuestionId = null;
+
+/* نسخة بيانات الابن تتكتب في مستند ولي الأمر بعد أي تعديل */
+async function syncParentMirrors() {
+  if (BasmaData.isMock) return;
+  try {
+    const parents = await BasmaData.getParents();
+    if (!parents.length) return;
+    const students = await BasmaData.getStudents();
+    for (const p of parents) {
+      const uids = p.studentUids || [];
+      const child = students.find((s) => uids.includes(s.id))
+        || students.find((s) => (s.email || '').toLowerCase() === (p.email || '').toLowerCase());
+      if (!child) continue;
+      const mirror = await BasmaData.buildMirror(child);
+      if (!mirror) continue;
+      await BasmaData.saveDoc('basma_parents', {
+        name: p.name || '', email: p.email || '', role: 'parent',
+        studentUids: [child.id], students: child.name || '', mirror,
+      }, p.id);
+    }
+  } catch (e) {}
+}
 
 function el(id) { return document.getElementById(id); }
 
@@ -175,21 +198,35 @@ async function renderTable() {
     const f = active.fields.find((x) => x.k === c);
     return `<th>${f ? f.label : c}</th>`;
   }).join('')}<th>إجراءات</th></tr>`;
+  const extra = active.id === 'questions' ? '<button class="btn btn-ghost" type="button" data-reply="__I__" style="padding:5px 10px;font-size:12px">رد</button> ' : '';
   el('tableBody').innerHTML = rows.length ? rows.map((r, i) => `
     <tr>${active.columns.map((c) => `<td>${(r[c] === undefined || r[c] === '') ? '—' : r[c]}</td>`).join('')}
-    <td><button class="btn btn-ghost" type="button" data-del="${i}" style="padding:5px 10px;font-size:12px">حذف</button></td></tr>`).join('')
+    <td>${extra.replace('__I__', i)}<button class="btn btn-ghost" type="button" data-del="${i}" style="padding:5px 10px;font-size:12px">حذف</button></td></tr>`).join('')
     : `<tr><td colspan="${active.columns.length + 1}">ما فيه بيانات للحين.</td></tr>`;
 
   el('tableBody').querySelectorAll('[data-del]').forEach((b) => {
     b.addEventListener('click', () => {
-      if (rows[i] && rows[i].id) {
-        BasmaData.removeDoc(COLLECTIONS[active.id], rows[i].id).then((r) => {
+      const row = rows[Number(b.dataset.del)];
+      if (row && row.id) {
+        BasmaData.removeDoc(COLLECTIONS[active.id], row.id).then((r) => {
           basmaToast(r.ok ? 'انحذف' : 'ما قدرنا نحذف', r.ok ? '' : 'error');
           renderTable();
+          syncParentMirrors();
         });
       } else {
         basmaToast('ما نقدر نحذف هذا السجل', 'error');
       }
+    });
+  });
+
+  el('tableBody').querySelectorAll('[data-reply]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const row = rows[Number(b.dataset.reply)];
+      if (!row) return;
+      selectedQuestionId = row.id;
+      basmaToast('اخترت سؤال ' + (row.student || '') + ' — اكتب الرد تحت واحفظ');
+      el('sectionForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const f = el('f_reply'); if (f) f.focus();
     });
   });
 }
@@ -259,11 +296,20 @@ function setupForm() {
       basmaToast(saved.ok ? 'تم إنشاء الحساب وحفظ البيانات' : 'انشئ الحساب بس الحفظ فشل', saved.ok ? '' : 'error');
       el('sectionForm').reset();
       renderTable();
+      await syncParentMirrors();
       return;
     }
 
     if (active.id === 'questions') {
-      basmaToast('اختر الطلب من الجدول واكتب الرد');
+      if (!selectedQuestionId) { basmaToast('اختر الطلب من الجدول أول، بعدين اكتب الرد', 'error'); return; }
+      const saved = await BasmaData.saveDoc(COLLECTIONS.questions, {
+        reply: data.reply, status: 'تم الرد', repliedAt: Date.now(), repliedBy: 'الإدارة',
+      }, selectedQuestionId);
+      basmaToast(saved.ok ? 'انحفظ الرد وظهر لولي الأمر' : 'ما قدرنا نحفظ الرد', saved.ok ? '' : 'error');
+      selectedQuestionId = null;
+      el('sectionForm').reset();
+      renderTable();
+      syncParentMirrors();
       return;
     }
 
@@ -273,6 +319,7 @@ function setupForm() {
     basmaToast(saved.ok ? 'انحفظ وظهر على طول' : 'ما قدرنا نحفظ: ' + (saved.error || ''), saved.ok ? '' : 'error');
     el('sectionForm').reset();
     renderTable();
+    await syncParentMirrors();
   });
 
   el('resetBtn').addEventListener('click', () => el('sectionForm').reset());
