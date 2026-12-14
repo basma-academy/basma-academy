@@ -19,6 +19,11 @@ function setStat(id, value, emptyText) {
   }
 }
 
+/* سطر واضح بدل القائمة الفاضية */
+function emptyRow(title, note) {
+  return `<div class="row-item"><div class="row-main"><h3>${title}</h3><p>${note}</p></div></div>`;
+}
+
 function renderHeader(student) {
   el('userName').textContent = student.name;
   el('userYear').textContent = 'طالب · ' + student.year;
@@ -37,8 +42,8 @@ function renderSubjects(student) {
         <h3>${s}</h3>
         <p>مواد ${student.year} · الحصص والكتب والاختبارات الخاصة بالمادة</p>
       </div>
-    </div>`).join('');
-  setStat('statSubjects', student.subjects.length ? basmaFmt(student.subjects.length) : 0, 'لا توجد مواد');
+    </div>`).join('') || emptyRow('ما فيه مواد مسجّلة للحين', 'تواصل مع الإدارة عشان يضيفون موادك');
+  setStat('statSubjects', student.subjects.length ? basmaFmt(student.subjects.length) : 0, 'ما فيه مواد');
 }
 
 async function renderSchedule(year) {
@@ -49,7 +54,7 @@ async function renderSchedule(year) {
         <h3>${r.subject} <span class="tag orange">${r.day}</span></h3>
         <p>${r.teacher} · ${r.time} · ${r.room}</p>
       </div>
-    </div>`).join('');
+    </div>`).join('') || emptyRow('ما فيه حصص مجدولة للحين', 'أول ما تنزل مواعيد سنتك تظهر هنا');
   const next = rows.length ? (rows[0].day + (rows[0].time ? ' · ' + rows[0].time : '')) : '';
   setStat('statNext', next, 'ما فيه حصص');
   if (el('heroNext')) el('heroNext').textContent = next ? ('الحصة الجاية: ' + next) : 'ما فيه حصة قريبة';
@@ -65,17 +70,17 @@ async function renderBooks(year) {
         <p>${b.subject} · ${b.size}</p>
       </div>
       <button class="btn btn-ghost" type="button" onclick="basmaToast('التحميل يتفعّل أول ما تترفع الملفات من لوحة الإدارة')">تحميل</button>
-    </div>`).join('');
+    </div>`).join('') || emptyRow('ما فيه كتب مرفوعة للحين', 'أول ما ترفع الإدارة كتب سنتك تلقاها هنا');
 }
 
 async function renderExams(year) {
   const rows = await BasmaData.getExams(year);
   const total = rows.reduce((a, r) => a + r.marks, 0);
   const got = rows.reduce((a, r) => a + (r.score || 0), 0);
-  setStat('statExams', rows.length ? basmaFmt(rows.length) : 0, 'لا يوجد');
-  setStat('statAvg', total ? basmaFmt(Math.round((got / total) * 100)) + '٪' : '', 'لا توجد درجات');
+  setStat('statExams', rows.length ? basmaFmt(rows.length) : 0, 'ما فيه اختبارات');
+  setStat('statAvg', total ? basmaFmt(Math.round((got / total) * 100)) + '٪' : '', 'ما فيه درجات');
 
-  el('examsList').innerHTML = rows.map((r) => `
+  el('examsList').innerHTML = (rows.length ? rows.map((r) => `
     <div class="row-item">
       <div class="row-main">
         <h3>${r.title}</h3>
@@ -84,7 +89,7 @@ async function renderExams(year) {
       <div style="text-align:center">
         <div class="tag ${r.score >= r.marks * 0.5 ? 'green' : 'orange'}">${basmaFmt(r.score)} / ${basmaFmt(r.marks)}</div>
       </div>
-    </div>`).join('') + `
+    </div>`).join('') : emptyRow('ما فيه اختبارات لك للحين', 'أول ما تنزل اختبارات سنتك تظهر هنا مع درجاتك')) + `
     <div class="row-item" style="background:#FFFBF8">
       <div class="row-main">
         <h3>اختبار تجريبي — رياضيات</h3>
@@ -104,7 +109,7 @@ async function renderReview(year) {
         <p>${r.subject} · ${r.duration}</p>
       </div>
       <button class="btn btn-ghost" type="button" onclick="basmaToast('المحتوى يفتح أول ما يترفع من لوحة الإدارة')">فتح</button>
-    </div>`).join('');
+    </div>`).join('') || emptyRow('ما فيه مراجعات للحين', 'مراجعات حصصك تنزل هنا أول ما ترفعها الإدارة');
 }
 
 async function renderChat(year) {
