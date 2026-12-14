@@ -48,7 +48,7 @@ let LIVE_TEACHERS = null;
 let LIVE_SETTINGS = null;
 
 async function loadLive() {
-  if (!window.BasmaData || typeof BasmaData.init !== 'function') return;
+  if (typeof BasmaData === 'undefined' || typeof BasmaData.init !== 'function') return;
   try {
     if (!BasmaData.init()) return;
     const tips = await BasmaData.getTips();
