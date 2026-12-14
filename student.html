@@ -31,6 +31,22 @@
   <main class="app-body">
     <div class="container">
 
+      <section class="student-hero" aria-label="ترحيب">
+        <div class="student-hero-copy">
+          <span class="student-hero-pill">أكاديمية بصمة للتعليم</span>
+          <h1>هلا <span id="heroName">فيك</span> 👋</h1>
+          <p id="heroLine">موادك وحصصك ودرجاتك كلها هنا في مكان واحد.</p>
+          <div class="student-hero-chips">
+            <span class="chip-soft" id="heroYear">—</span>
+            <span class="chip-soft" id="heroNext">ما فيه حصة قريبة</span>
+          </div>
+        </div>
+        <div class="student-hero-art" aria-hidden="true">
+          <img src="logo-light.svg" alt="" width="200" height="60">
+          <span class="student-hero-fp"></span>
+        </div>
+      </section>
+
       <div class="stat-cards" style="margin-bottom:18px">
         <div class="stat-card"><b id="statSubjects">—</b><span>موادك</span></div>
         <div class="stat-card"><b id="statExams">—</b><span>اختبارات</span></div>
@@ -162,6 +178,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js?v=6"></script>
 <script src="app-data.js?v=28"></script>
-<script src="student.js?v=28"></script>
+<script src="student.js?v=29"></script>
 </body>
 </html>
