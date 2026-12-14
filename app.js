@@ -82,14 +82,16 @@ function applySettings() {
 }
 
 /* ---------- فيديو الهيرو (يتحمّل بس لما يضغط المستخدم) ---------- */
+let HERO_WIRED = false;
 function applyHeroVideo() {
-  if (!LIVE_HERO || !LIVE_HERO.videoUrl) return;
+  if (HERO_WIRED || !LIVE_HERO || !LIVE_HERO.videoUrl) return;
   const shot = document.getElementById('heroShot');
   const photo = document.getElementById('heroPhoto');
   const play = document.getElementById('heroPlay');
   if (!shot || !play) return;
   if (LIVE_HERO.poster && photo) photo.src = LIVE_HERO.poster;
   play.hidden = false;
+  HERO_WIRED = true;
   play.addEventListener('click', () => {
     const url = String(LIVE_HERO.videoUrl).trim();
     const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
@@ -227,6 +229,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   applySettings();
   renderTips();
   applyHeroVideo();
+  setTimeout(applyHeroVideo, 1500);
   renderStages();
   renderSubjects();
   renderTeachers();
