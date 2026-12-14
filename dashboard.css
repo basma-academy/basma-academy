@@ -23,6 +23,9 @@
 
 .app-body { padding: 22px 0 60px; }
 .app-grid { display: grid; gap: 18px; }
+/* بدون السطرين دول، الجداول العريضة تمدّد الصفحة على الجوال */
+.admin-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.admin-grid > *, .app-grid > *, .panel-body, .table-wrap { min-width: 0; }
 
 .panel {
   background: #fff;
