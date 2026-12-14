@@ -364,6 +364,45 @@ function setupForm() {
   el('resetBtn').addEventListener('click', () => el('sectionForm').reset());
 }
 
+
+/* ---------- تغيير كلمة مرور المدير ---------- */
+function setupPasswordChange() {
+  const modal = el('pwModal');
+  if (!modal) return;
+  const open = () => { modal.hidden = false; el('pwOld').focus(); };
+  const close = () => { modal.hidden = true; el('pwForm').reset(); };
+  el('pwBtn').addEventListener('click', open);
+  el('pwCancel').addEventListener('click', close);
+  modal.querySelectorAll('[data-pw-close]').forEach((n) => n.addEventListener('click', close));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) close(); });
+
+  el('pwForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const oldPw = el('pwOld').value;
+    const nw = el('pwNew').value;
+    const nw2 = el('pwNew2').value;
+    if (nw.length < 6) { basmaToast('كلمة السر الجديدة لازم ٦ أحرف على الأقل', 'error'); return; }
+    if (nw !== nw2) { basmaToast('كلمتين السر الجديدة ما تتطابق', 'error'); return; }
+    const user = firebase.auth().currentUser;
+    if (!user) { basmaToast('سجّل دخول من جديد وجرّب', 'error'); return; }
+    try {
+      const cred = firebase.auth.EmailAuthProvider.credential(user.email, oldPw);
+      await user.reauthenticateWithCredential(cred);
+      await user.updatePassword(nw);
+      basmaToast('انغيّرت كلمة السر، استخدم الجديدة من الحين');
+      close();
+    } catch (err) {
+      const code = (err && err.code) || '';
+      const msg = (code.indexOf('wrong-password') >= 0 || code.indexOf('invalid-credential') >= 0)
+        ? 'كلمة السر الحالية غير صحيحة'
+        : code.indexOf('weak-password') >= 0 ? 'كلمة السر الجديدة ضعيفة، جرّب واحدة أقوى'
+        : code.indexOf('requires-recent-login') >= 0 ? 'سجّل خروج ودخول بعدين جرّب مرة ثانية'
+        : 'ما قدرنا نغيّر كلمة السر: ' + ((err && err.message) || '');
+      basmaToast(msg, 'error');
+    }
+  });
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   if (!BasmaData.isMock) {
     const user = await BasmaData.currentUser();
@@ -374,4 +413,5 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderNav();
   renderSection();
   setupForm();
+  setupPasswordChange();
 });
