@@ -1,5 +1,5 @@
 /* ============================================================
-   خانة الطالب — القراءة من طبقة البيانات (بيانات وهمية دلوقتي)
+   خانة الطالب — القراءة من طبقة البيانات (بيانات وهمية الحين)
    ============================================================ */
 
 let STUDENT = null;
@@ -19,7 +19,7 @@ function renderSubjects(student) {
       <span class="tag navy">${s}</span>
       <div class="row-main">
         <h3>${s}</h3>
-        <p>مواد ${student.year} · الحصص والكتب والامتحانات الخاصة بالمادة</p>
+        <p>مواد ${student.year} · الحصص والكتب والاختبارات الخاصة بالمادة</p>
       </div>
     </div>`).join('');
   el('statSubjects').textContent = basmaFmt(student.subjects.length);
@@ -46,7 +46,7 @@ async function renderBooks(year) {
         <h3>${b.title}</h3>
         <p>${b.subject} · ${b.size}</p>
       </div>
-      <button class="btn btn-ghost" type="button" onclick="basmaToast('التحميل هيتفعّل أول ما الملفات تترفع من لوحة الإدارة')">تحميل</button>
+      <button class="btn btn-ghost" type="button" onclick="basmaToast('التحميل يتفعّل أول ما تترفع الملفات من لوحة الإدارة')">تحميل</button>
     </div>`).join('');
 }
 
@@ -69,7 +69,7 @@ async function renderExams(year) {
     </div>`).join('') + `
     <div class="row-item" style="background:#FFFBF8">
       <div class="row-main">
-        <h3>امتحان تجريبي — رياضيات</h3>
+        <h3>اختبار تجريبي — رياضيات</h3>
         <p>٣ أسئلة اختيار من متعدد · بدون درجة نهائية</p>
       </div>
       <button class="btn btn-primary" type="button" onclick="startQuiz()">ابدأ</button>
@@ -85,7 +85,7 @@ async function renderReview(year) {
         <h3>${r.title}</h3>
         <p>${r.subject} · ${r.duration}</p>
       </div>
-      <button class="btn btn-ghost" type="button" onclick="basmaToast('المحتوى هيتاح أول ما يترفع من لوحة الإدارة')">فتح</button>
+      <button class="btn btn-ghost" type="button" onclick="basmaToast('المحتوى يفتح أول ما يترفع من لوحة الإدارة')">فتح</button>
     </div>`).join('');
 }
 
@@ -106,7 +106,7 @@ async function renderChat(year) {
 async function startQuiz() {
   const qs = await BasmaData.getExamQuestions('demo');
   el('quizPanel').hidden = false;
-  el('quizTitle').textContent = 'امتحان تجريبي — رياضيات';
+  el('quizTitle').textContent = 'اختبار تجريبي — رياضيات';
   el('quizQuestions').innerHTML = qs.map((q, i) => `
     <div class="quiz-q">
       <h3>${basmaFmt(i + 1)}. ${q.q}</h3>
@@ -144,11 +144,11 @@ function setupChat() {
   el('imageInput').addEventListener('change', () => {
     const f = el('imageInput').files[0];
     if (!f) return;
-    if (f.size > 700 * 1024) { basmaToast('الصورة كبيرة، خليها أقل من ٧٠٠ كيلو', 'error'); return; }
-    basmaToast('الصورة اتجهزت للإرسال (هتترفع بعد ربط قاعدة البيانات)');
+    if (f.size > 700 * 1024) { basmaToast('الصورة كبيرة، خلّها أقل من ٧٠٠ كيلو', 'error'); return; }
+    basmaToast('الصورة جاهزة للإرسال (تترفع بعد ربط قاعدة البيانات)');
     el('imageInput').value = '';
   });
-  el('btnVoice').addEventListener('click', () => basmaToast('تسجيل الفويس هيتفعّل بعد ربط قاعدة البيانات'));
+  el('btnVoice').addEventListener('click', () => basmaToast('تسجيل الصوت يتفعّل بعد ربط قاعدة البيانات'));
 }
 
 function setupAsk() {
@@ -181,13 +181,13 @@ function setupQuiz() {
       const picked = document.querySelector(`input[name="q${i}"]:checked`);
       return picked ? Number(picked.value) : -1;
     });
-    if (answers.includes(-1)) { basmaToast('جاوب على كل الأسئلة الأول', 'error'); return; }
+    if (answers.includes(-1)) { basmaToast('جاوب على كل الأسئلة أول', 'error'); return; }
     const res = await BasmaData.submitExam('demo', answers);
     el('quizQuestions').innerHTML = `
       <div class="row-item" style="background:#F4FBF7">
         <div class="row-main">
           <h3>نتيجتك: ${basmaFmt(res.score)} من ${basmaFmt(res.total)}</h3>
-          <p>الإجابات الصح اتسجلت في حسابك، وولي أمرك يقدر يشوفها.</p>
+          <p>الإجابات الصحيحة انحفظت في حسابك، وولي أمرك يقدر يشوفها.</p>
         </div>
       </div>`;
     el('quizForm').querySelector('button[type="submit"]').hidden = true;
