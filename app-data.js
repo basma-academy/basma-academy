@@ -221,7 +221,9 @@ const BasmaData = {
     const u = await this.currentUser();
     await col('basma_messages').add({
       year: msg.year || null, senderUid: u ? u.uid : null, from: msg.from || (u ? u.email : ''),
-      role: msg.role || 'student', text: msg.text, createdAt: Date.now(),
+      role: msg.role || 'student', text: msg.text || '',
+      imageUrl: msg.imageUrl || null, audioUrl: msg.audioUrl || null,
+      createdAt: Date.now(),
       time: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }),
     });
     return true;
