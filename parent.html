@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خانة ولي الأمر | أكاديمية بصمة للتعليم</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<div class="app-shell">
+
+  <header class="app-header">
+    <div class="container">
+      <a href="index.html" aria-label="أكاديمية بصمة"><img src="logo.svg" alt="أكاديمية بصمة" class="brand-logo"></a>
+      <div class="app-user">
+        <div>
+          <div class="app-user-name" id="parentName">—</div>
+          <div class="app-user-role" id="childLine">—</div>
+        </div>
+        <div class="avatar" aria-hidden="true">و</div>
+        <a class="btn btn-ghost btn-logout" href="index.html">خروج</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-body">
+    <div class="container">
+
+      <div class="stat-cards" style="margin-bottom:18px">
+        <div class="stat-card"><b id="pStatYear">—</b><span>سنة الابن</span></div>
+        <div class="stat-card"><b id="pStatSubjects">—</b><span>عدد المواد</span></div>
+        <div class="stat-card"><b id="pStatAvg">—</b><span>متوسط الدرجات</span></div>
+        <div class="stat-card"><b id="pStatLevel">—</b><span>تقييم المستوى</span></div>
+      </div>
+
+      <nav class="side-nav" id="parentNav" aria-label="أقسام خانة ولي الأمر">
+        <button data-view="grades" aria-current="true">الدرجات والامتحانات</button>
+        <button data-view="level">مستوى الابن</button>
+        <button data-view="subjects">المواد والمدرسين</button>
+        <button data-view="answers">الأسئلة اللي جاوبها</button>
+      </nav>
+
+      <div style="margin-top:16px">
+
+        <section class="section-view active" id="view-grades">
+          <div class="panel">
+            <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><h2>الامتحانات والدرجات</h2></div>
+            <div class="panel-body">
+              <div class="table-wrap">
+                <table class="data">
+                  <thead><tr><th>الامتحان</th><th>المادة</th><th>النوع</th><th>التاريخ</th><th>الدرجة</th></tr></thead>
+                  <tbody id="gradesTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-view" id="view-level">
+          <div class="panel">
+            <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span><h2>مستوى الابن في كل مادة</h2></div>
+            <div class="panel-body"><div class="row-list" id="levelList"></div></div>
+          </div>
+        </section>
+
+        <section class="section-view" id="view-subjects">
+          <div class="app-grid two">
+            <div class="panel">
+              <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg></span><h2>المواد والمواعيد</h2></div>
+              <div class="panel-body"><div class="row-list" id="pSubjectsList"></div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.2"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><h2>المدرسين ومعلوماتهم</h2></div>
+              <div class="panel-body"><div class="row-list" id="pTeachersList"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-view" id="view-answers">
+          <div class="panel">
+            <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 11l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></span><h2>الأسئلة اللي جاوبها</h2></div>
+            <div class="panel-body"><div class="row-list" id="answersList"></div></div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="firebase-config.js"></script>
+<script src="app-data.js"></script>
+<script src="parent.js"></script>
+</body>
+</html>
