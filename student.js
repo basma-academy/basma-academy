@@ -6,11 +6,23 @@ let STUDENT = null;
 
 function el(id) { return document.getElementById(id); }
 
+/* نعرض قيمة حقيقية أو حالة واضحة، وما نعرض شرطة ولا نقطة */
+function setStat(id, value, emptyText) {
+  const node = el(id);
+  if (!node) return;
+  const isEmpty = value === null || value === undefined || value === '' || value === 0 || value === '٠';
+  if (isEmpty) { node.textContent = emptyText; node.classList.add('is-empty'); }
+  else { node.textContent = value; node.classList.remove('is-empty'); }
+}
+
 function renderHeader(student) {
   el('userName').textContent = student.name;
   el('userYear').textContent = 'طالب · ' + student.year;
   el('userAvatar').textContent = student.name.trim().charAt(0);
   el('chatYear').textContent = student.year;
+  const first = (student.name || '').trim().split(' ')[0] || 'فيك';
+  if (el('heroName')) el('heroName').textContent = first;
+  if (el('heroYear')) el('heroYear').textContent = student.year || 'مرحلتك';
 }
 
 function renderSubjects(student) {
@@ -22,7 +34,7 @@ function renderSubjects(student) {
         <p>مواد ${student.year} · الحصص والكتب والاختبارات الخاصة بالمادة</p>
       </div>
     </div>`).join('');
-  el('statSubjects').textContent = basmaFmt(student.subjects.length);
+  setStat('statSubjects', student.subjects.length ? basmaFmt(student.subjects.length) : 0, 'لا توجد مواد');
 }
 
 async function renderSchedule(year) {
@@ -34,7 +46,9 @@ async function renderSchedule(year) {
         <p>${r.teacher} · ${r.time} · ${r.room}</p>
       </div>
     </div>`).join('');
-  el('statNext').textContent = rows.length ? rows[0].day : '—';
+  const next = rows.length ? (rows[0].day + (rows[0].time ? ' · ' + rows[0].time : '')) : '';
+  setStat('statNext', next, 'ما فيه حصص');
+  if (el('heroNext')) el('heroNext').textContent = next ? ('الحصة الجاية: ' + next) : 'ما فيه حصة قريبة';
 }
 
 async function renderBooks(year) {
@@ -54,8 +68,8 @@ async function renderExams(year) {
   const rows = await BasmaData.getExams(year);
   const total = rows.reduce((a, r) => a + r.marks, 0);
   const got = rows.reduce((a, r) => a + (r.score || 0), 0);
-  el('statExams').textContent = basmaFmt(rows.length);
-  el('statAvg').textContent = total ? basmaFmt(Math.round((got / total) * 100)) + '٪' : '—';
+  setStat('statExams', rows.length ? basmaFmt(rows.length) : 0, 'لا يوجد');
+  setStat('statAvg', total ? basmaFmt(Math.round((got / total) * 100)) + '٪' : '', 'لا توجد درجات');
 
   el('examsList').innerHTML = rows.map((r) => `
     <div class="row-item">
