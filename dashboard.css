@@ -197,3 +197,15 @@ table.data tr:last-child td { border-bottom: 0; }
   .student-hero h1 { font-size: 19px; }
   .student-hero-art { display: none; }
 }
+
+/* ---------- خانة المدرس: ملاحظات على الطالب ---------- */
+.note-line { font-size: 12.5px; color: var(--muted); margin-top: 6px !important; }
+.note-actions { margin-top: 10px; display: flex; gap: 8px; }
+.note-actions .btn { padding: 7px 14px; font-size: 12.5px; }
+.note-form { margin-top: 10px; }
+.note-form textarea {
+  width: 100%; min-height: 88px; padding: 11px 13px; border: 1px solid var(--line);
+  border-radius: 12px; font-family: inherit; font-size: 13.5px; background: #fff; color: inherit;
+}
+.note-form .form-actions { display: flex; gap: 8px; margin-top: 9px; }
+.note-form .form-actions .btn { padding: 8px 16px; font-size: 13px; }
