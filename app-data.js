@@ -166,17 +166,27 @@ const BasmaData = {
     const snap = await col('basma_teacher_accounts').get();
     return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
   },
+  /* المدرس يقرأ مراحله هو بس — استعلام لكل مرحلة على حدة عشان القواعد تقدر تتحقق منه */
   async getTeacherStudents(years) {
     if (!this.init()) return [];
-    const list = (years || []).slice(0, 10);
+    const list = (years || []).slice(0, 6);
     if (!list.length) return [];
-    const snap = await withRetry(() => col('basma_students').where('year', 'in', list).get());
-    return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()))
+    const seen = {};
+    for (const stage of list) {
+      const snap = await withRetry(() => col('basma_students').where('year', '==', stage).get());
+      snap.docs.forEach((d) => { seen[d.id] = Object.assign({ id: d.id }, d.data()); });
+    }
+    return Object.keys(seen).map((k) => seen[k])
       .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
   },
-  async getStudentGrades(studentUid) {
+  async getStudentGrades(studentUid, year) {
     if (!this.init()) return [];
-    const snap = await withRetry(() => col('basma_grades').where('studentUid', '==', studentUid).get());
+    const run = () => {
+      let q = col('basma_grades').where('studentUid', '==', studentUid);
+      if (year) q = q.where('year', '==', year);
+      return q.get();
+    };
+    const snap = await withRetry(run);
     return snap.docs.map((d) => d.data());
   },
 
