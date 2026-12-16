@@ -87,6 +87,17 @@ const MOCK = {
 /* ---------- أدوات ---------- */
 const col = (name) => FB_DB.collection(name);
 
+/* بعض القراءات تفشل أول ثانية بعد تسجيل الدخول (التوكن لسا ما وصل)، فنعيد المحاولة */
+async function withRetry(fn, tries) {
+  let last;
+  const n = tries || 3;
+  for (let i = 0; i < n; i++) {
+    try { return await fn(); }
+    catch (e) { last = e; await new Promise((r) => setTimeout(r, 450 * (i + 1))); }
+  }
+  throw last;
+}
+
 async function byYear(name, year) {
   let q = col(name);
   if (year && year !== 'all') q = q.where('year', '==', year);
@@ -159,13 +170,13 @@ const BasmaData = {
     if (!this.init()) return [];
     const list = (years || []).slice(0, 10);
     if (!list.length) return [];
-    const snap = await col('basma_students').where('year', 'in', list).get();
+    const snap = await withRetry(() => col('basma_students').where('year', 'in', list).get());
     return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()))
       .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
   },
   async getStudentGrades(studentUid) {
     if (!this.init()) return [];
-    const snap = await col('basma_grades').where('studentUid', '==', studentUid).get();
+    const snap = await withRetry(() => col('basma_grades').where('studentUid', '==', studentUid).get());
     return snap.docs.map((d) => d.data());
   },
 
@@ -187,14 +198,14 @@ const BasmaData = {
     if (!this.init()) return [];
     const u = await this.currentUser();
     if (!u) return [];
-    const snap = await col('basma_notes').where('teacherUid', '==', u.uid).get();
+    const snap = await withRetry(() => col('basma_notes').where('teacherUid', '==', u.uid).get());
     return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()))
       .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   },
   async getStudentNotes(studentUid) {
     if (!this.init()) return [];
     try {
-      const snap = await col('basma_notes').where('studentUid', '==', studentUid).get();
+      const snap = await withRetry(() => col('basma_notes').where('studentUid', '==', studentUid).get());
       return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()))
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     } catch (e) { return []; }
