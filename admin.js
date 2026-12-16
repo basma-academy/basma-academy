@@ -373,6 +373,7 @@ function setupForm() {
       // الدرجة تتحفظ في مجموعة مستقلة محمية، مش جوه مستند الاختبار المشترك
       const saved = await BasmaData.saveDoc('basma_grades', {
         studentUid: st.id, examId: selectedExamId, score: Number(data.score),
+        year: data.year || st.year || '', subject: data.subject || '',
         total: Number((el('f_marks') || {}).value || 0) || null, enteredAt: Date.now()
       }, selectedExamId + '_' + st.id);
       basmaToast(saved.ok ? 'انحفظت درجة ' + (st.name || '') : 'ما قدرنا نحفظ الدرجة', saved.ok ? '' : 'error');
