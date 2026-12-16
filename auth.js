@@ -7,9 +7,10 @@ const ROLE_TEXT = {
   student: { label: 'البريد الإلكتروني للطالب' },
   parent: { label: 'البريد الإلكتروني لولي الأمر' },
   admin: { label: 'البريد الإلكتروني للمدير' },
+  teacher: { label: 'البريد الإلكتروني للمدرس' },
 };
 
-const HOME = { student: 'student.html', parent: 'parent.html', admin: 'admin.html' };
+const HOME = { student: 'student.html', parent: 'parent.html', admin: 'admin.html', teacher: 'teacher.html' };
 
 /* وضع المدير: الصفحة تتفتح على دخول المدير بدل تبويبات الطالب/ولي الأمر */
 function setAdminMode(on) {
