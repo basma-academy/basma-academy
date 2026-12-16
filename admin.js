@@ -409,7 +409,7 @@ function setupForm() {
       }
       const saved = await BasmaData.saveDoc('basma_teacher_accounts', {
         name: data.name, email: data.email, subject: data.subject, years: stages,
-        role: 'teacher', createdAt: Date.now(),
+        stages: stages.join('، '), role: 'teacher', createdAt: Date.now(),
       }, acc.uid);
       basmaToast(saved.ok ? 'تم إنشاء حساب المدرس — يقدر يدخل من صفحة الدخول' : 'انشئ الحساب بس الحفظ فشل', saved.ok ? '' : 'error');
       el('sectionForm').reset();
