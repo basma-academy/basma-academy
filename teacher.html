@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خانة المدرس | أكاديمية بصمة للتعليم</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="dashboard.css?v=35">
+</head>
+<body>
+<div class="app-shell">
+
+  <header class="app-header">
+    <div class="container">
+      <a href="index.html" aria-label="أكاديمية بصمة"><img src="logo.svg" alt="أكاديمية بصمة" class="brand-logo"></a>
+      <div class="app-user">
+        <div>
+          <div class="app-user-name" id="userName">—</div>
+          <div class="app-user-role" id="userRole">—</div>
+        </div>
+        <div class="avatar" id="userAvatar" aria-hidden="true">م</div>
+        <a class="btn btn-ghost btn-logout" href="index.html" id="logoutBtn">خروج</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-body">
+    <div class="container">
+
+      <section class="student-hero" aria-label="ترحيب">
+        <div class="student-hero-copy">
+          <span class="student-hero-pill">خانة المدرس</span>
+          <h1>هلا <span id="heroName">فيك</span> 👋</h1>
+          <p id="heroLine">طلابك ودرجاتهم وملاحظاتك كلها هنا في مكان واحد.</p>
+          <div class="student-hero-chips">
+            <span class="chip-soft" id="heroSubject">—</span>
+            <span class="chip-soft" id="heroStages">—</span>
+          </div>
+        </div>
+        <div class="student-hero-art" aria-hidden="true">
+          <img src="logo-light.svg" alt="" width="200" height="60">
+          <span class="student-hero-fp"></span>
+        </div>
+      </section>
+
+      <div class="stat-cards" style="margin-bottom:18px">
+        <div class="stat-card"><b id="statStudents">—</b><span>طلابك</span></div>
+        <div class="stat-card"><b id="statExams">—</b><span>اختبارات مادتك</span></div>
+        <div class="stat-card"><b id="statAvg">—</b><span>متوسط درجاتهم</span></div>
+        <div class="stat-card"><b id="statNotes">—</b><span>ملاحظات كتبتها</span></div>
+      </div>
+
+      <nav class="side-nav" id="teacherNav" aria-label="أقسام خانة المدرس">
+        <button data-view="students" aria-current="true">طلابي</button>
+        <button data-view="notes">ملاحظاتي</button>
+      </nav>
+
+      <div style="margin-top:16px">
+
+        <section class="section-view active" id="view-students">
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M16 11a3 3 0 1 0 0-6"/><path d="M17 20a5 5 0 0 0-2.5-4.3"/></svg></span>
+              <h2>طلابك في <span id="stagesLabel">مراحلك</span></h2>
+            </div>
+            <div class="panel-body">
+              <div class="row-list" id="studentsList"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-view" id="view-notes">
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 4h14a2 2 0 0 1 2 2v9l-5 5H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M8 9h8M8 13h5"/></svg></span>
+              <h2>الملاحظات اللي كتبتها</h2>
+            </div>
+            <div class="panel-body">
+              <div class="row-list" id="notesList"></div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js?v=6"></script>
+<script src="app-data.js?v=33"></script>
+<script src="teacher.js?v=1"></script>
+</body>
+</html>
