@@ -138,9 +138,71 @@ const BasmaData = {
   async roleOf(uid) {
     if (!this.init()) return null;
     if ((await col('basma_admins').doc(uid).get()).exists) return 'admin';
+    if ((await col('basma_teacher_accounts').doc(uid).get()).exists) return 'teacher';
     if ((await col('basma_students').doc(uid).get()).exists) return 'student';
     if ((await col('basma_parents').doc(uid).get()).exists) return 'parent';
     return null;
+  },
+
+  /* -------- حساب المدرس -------- */
+  async getTeacherAccount(uid) {
+    if (!this.init()) return null;
+    const d = await col('basma_teacher_accounts').doc(uid).get();
+    return d.exists ? Object.assign({ uid: d.id }, d.data()) : null;
+  },
+  async getTeacherAccounts() {
+    if (!this.init()) return [];
+    const snap = await col('basma_teacher_accounts').get();
+    return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+  },
+  async getTeacherStudents(years) {
+    if (!this.init()) return [];
+    const list = (years || []).slice(0, 10);
+    if (!list.length) return [];
+    const snap = await col('basma_students').where('year', 'in', list).get();
+    return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()))
+      .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+  },
+  async getStudentGrades(studentUid) {
+    if (!this.init()) return [];
+    const snap = await col('basma_grades').where('studentUid', '==', studentUid).get();
+    return snap.docs.map((d) => d.data());
+  },
+
+  /* -------- ملاحظات المدرس على الطالب -------- */
+  async addNote(note) {
+    if (!this.init()) return { ok: false, reason: 'mock' };
+    const u = await this.currentUser();
+    if (!u) return { ok: false, reason: 'no-user' };
+    try {
+      await col('basma_notes').add({
+        studentUid: note.studentUid, studentName: note.studentName || '',
+        teacherUid: u.uid, teacherName: note.teacherName || '', subject: note.subject || '',
+        text: note.text || '', createdAt: Date.now(),
+      });
+      return { ok: true };
+    } catch (e) { return { ok: false, error: e.message }; }
+  },
+  async getMyNotes() {
+    if (!this.init()) return [];
+    const u = await this.currentUser();
+    if (!u) return [];
+    const snap = await col('basma_notes').where('teacherUid', '==', u.uid).get();
+    return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()))
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  },
+  async getStudentNotes(studentUid) {
+    if (!this.init()) return [];
+    try {
+      const snap = await col('basma_notes').where('studentUid', '==', studentUid).get();
+      return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    } catch (e) { return []; }
+  },
+  async deleteNote(id) {
+    if (!this.init()) return { ok: false };
+    try { await col('basma_notes').doc(id).delete(); return { ok: true }; }
+    catch (e) { return { ok: false, error: e.message }; }
   },
 
   /* -------- بيانات الطالب -------- */
