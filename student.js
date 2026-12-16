@@ -309,6 +309,24 @@ function setupQuiz() {
   });
 }
 
+async function renderNotes(student) {
+  const box = el('notesList');
+  if (!box) return;
+  let rows = [];
+  try { rows = await BasmaData.getStudentNotes(student.uid || student.id); } catch (e) { rows = []; }
+  if (!rows.length) {
+    box.innerHTML = emptyRow('ما فيه ملاحظات من المدرس للحين', 'أول ما يكتب مدرسك ملاحظة على مستواك تظهر هنا.');
+    return;
+  }
+  box.innerHTML = rows.map((n) => `
+    <div class="row-item">
+      <div class="row-main">
+        <h3>${n.teacherName || 'المدرس'} <span class="tag orange">${n.subject || ''}</span></h3>
+        <p>${n.text}</p>
+      </div>
+    </div>`).join('');
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   const user = await BasmaData.currentUser();
   if (BasmaData.isMock) {
@@ -328,6 +346,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   await safe(() => renderExams(STUDENT.year));
   await safe(() => renderReview(STUDENT.year));
   await safe(() => renderChat(STUDENT.year));
+  await safe(() => renderNotes(STUDENT));
   setupNav();
   setupChat();
   setupAsk();
