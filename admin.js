@@ -44,6 +44,18 @@ const SECTIONS = [
     source: () => BasmaData.getTeachers(),
   },
   {
+    id: 'teacherAccounts', label: 'حسابات المدرسين',
+    fields: [
+      { k: 'name', label: 'اسم المدرس', type: 'text', required: true },
+      { k: 'email', label: 'إيميل المدرس', type: 'email', required: true },
+      { k: 'password', label: 'كلمة السر المبدئية', type: 'password', required: true },
+      { k: 'subject', label: 'المادة', type: 'select', options: SUBJECT_OPTS, required: true },
+      { k: 'stages', label: 'المراحل اللي يدرّسها (افصل بينها بفاصلة)', type: 'text', required: true, placeholder: 'أول متوسط، ثاني متوسط' },
+    ],
+    columns: ['name', 'email', 'subject', 'stages'],
+    source: () => BasmaData.getTeacherAccounts(),
+  },
+  {
     id: 'schedule', label: 'المواعيد',
     fields: [
       { k: 'year', label: 'السنة', type: 'select', options: YEARS, required: true },
@@ -147,6 +159,7 @@ const SECTIONS = [
 
 const COLLECTIONS = {
   students: 'basma_students', parents: 'basma_parents', teachers: 'basma_teachers',
+  teacherAccounts: 'basma_teacher_accounts',
   schedule: 'basma_schedule', books: 'basma_books', exams: 'basma_exams',
   review: 'basma_review', tips: 'basma_tips', content: 'basma_settings',
   chat: 'basma_messages', questions: 'basma_questions', hero: 'basma_settings',
@@ -377,6 +390,28 @@ function setupForm() {
       const res = await BasmaData.sendMessage({ text: data.text, from: 'الإدارة', role: 'teacher', year: data.year });
       const ok = !!(res && res.ok);
       basmaToast(ok ? 'انرسلت الرسالة للجروب' : 'ما قدرنا نرسل، جرّب مرة ثانية', ok ? '' : 'error');
+      el('sectionForm').reset();
+      renderTable();
+      return;
+    }
+
+    if (active.id === 'teacherAccounts') {
+      if (!data.password || data.password.length < 6) { basmaToast('كلمة السر لازم ٦ أحرف على الأقل', 'error'); return; }
+      const stages = String(data.stages || '').split(/[،,]/).map((x) => x.trim()).filter(Boolean);
+      if (!stages.length) { basmaToast('اكتب مرحلة واحدة على الأقل', 'error'); return; }
+      const bad = stages.filter((x) => YEARS.indexOf(x) < 0);
+      if (bad.length) { basmaToast('المرحلة «' + bad[0] + '» مو من المراحل. اكتبها زي ما هي: ' + YEARS[0], 'error'); return; }
+      const acc = await BasmaData.createAccount(data.email, data.password);
+      if (!acc.ok) {
+        const msg = acc.error === 'auth/email-already-in-use' ? 'الإيميل ذا مسجّل قبل كذا' : 'ما قدرنا ننشئ الحساب: ' + (acc.error || '');
+        basmaToast(msg, 'error');
+        return;
+      }
+      const saved = await BasmaData.saveDoc('basma_teacher_accounts', {
+        name: data.name, email: data.email, subject: data.subject, years: stages,
+        role: 'teacher', createdAt: Date.now(),
+      }, acc.uid);
+      basmaToast(saved.ok ? 'تم إنشاء حساب المدرس — يقدر يدخل من صفحة الدخول' : 'انشئ الحساب بس الحفظ فشل', saved.ok ? '' : 'error');
       el('sectionForm').reset();
       renderTable();
       return;
