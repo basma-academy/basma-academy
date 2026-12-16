@@ -185,38 +185,47 @@ function setupNav() {
   });
 }
 
-document.addEventListener('DOMContentLoaded', async () => {
-  const u = await BasmaData.currentUser();
-  if (!u) { location.href = 'login.html?role=teacher&v=1'; return; }
-  const role = await BasmaData.roleOf(u.uid);
-  if (role !== 'teacher') {
-    location.href = role === 'admin' ? 'admin.html' : 'login.html?role=teacher&v=1';
-    return;
-  }
-  ACC = await BasmaData.getTeacherAccount(u.uid);
-  if (!ACC) { location.href = 'login.html?role=teacher&v=1'; return; }
-  ACC.years = ACC.years || [];
-  renderHeader();
-  setupNav();
-
-  try { STUDENTS = await BasmaData.getTeacherStudents(ACC.years); } catch (e) { STUDENTS = []; }
+async function boot(retried) {
   try {
+    const u = await BasmaData.currentUser();
+    if (!u) { location.href = 'login.html?role=teacher&v=2'; return; }
+    const role = await BasmaData.roleOf(u.uid);
+    if (role !== 'teacher') {
+      location.href = role === 'admin' ? 'admin.html' : 'login.html?role=teacher&v=2';
+      return;
+    }
+    ACC = await BasmaData.getTeacherAccount(u.uid);
+    if (!ACC) { location.href = 'login.html?role=teacher&v=2'; return; }
+    ACC.years = ACC.years || [];
+    renderHeader();
+    setupNav();
+
+    STUDENTS = await BasmaData.getTeacherStudents(ACC.years);
     const all = await BasmaData.getExams('all');
     EXAMS = (all || []).filter((e) => !ACC.subject || e.subject === ACC.subject);
-  } catch (e) { EXAMS = []; }
 
-  const pairs = await Promise.all(STUDENTS.map(async (s) => {
-    try {
-      const gs = await BasmaData.getStudentGrades(s.id);
-      const map = {};
-      (gs || []).forEach((g) => { map[g.examId] = g.score; });
-      return [s.id, map];
-    } catch (e) { return [s.id, {}]; }
-  }));
-  GRADES = {};
-  pairs.forEach(([id, map]) => { GRADES[id] = map; });
+    const pairs = await Promise.all(STUDENTS.map(async (s) => {
+      try {
+        const gs = await BasmaData.getStudentGrades(s.id);
+        const map = {};
+        (gs || []).forEach((g) => { map[g.examId] = g.score; });
+        return [s.id, map];
+      } catch (e) { return [s.id, {}]; }
+    }));
+    GRADES = {};
+    pairs.forEach(([id, map]) => { GRADES[id] = map; });
 
-  renderStudents();
-  await loadNotes();
-  renderStats();
-});
+    renderStudents();
+    await loadNotes();
+    renderStats();
+  } catch (e) {
+    if (!retried) { setTimeout(() => boot(true), 1600); return; }
+    const box = el('studentsList');
+    if (box && !box.innerHTML) {
+      box.innerHTML = emptyRow('ما قدرنا نحمّل بياناتك الحين', 'حدّث الصفحة وجرّب مرة ثانية، وإذا تكرر كلّم الإدارة.');
+    }
+    basmaToast('صار خطأ بسيط في التحميل، جرّب تحديث الصفحة', 'error');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => boot(false));
