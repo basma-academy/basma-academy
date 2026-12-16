@@ -206,7 +206,7 @@ async function boot(retried) {
 
     const pairs = await Promise.all(STUDENTS.map(async (s) => {
       try {
-        const gs = await BasmaData.getStudentGrades(s.id);
+        const gs = await BasmaData.getStudentGrades(s.id, s.year);
         const map = {};
         (gs || []).forEach((g) => { map[g.examId] = g.score; });
         return [s.id, map];
