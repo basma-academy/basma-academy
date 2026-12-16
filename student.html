@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
-<link rel="stylesheet" href="dashboard.css?v=34">
+<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="dashboard.css?v=35">
 </head>
 <body>
 <div class="app-shell">
@@ -60,6 +60,7 @@
         <button data-view="books">الكتب</button>
         <button data-view="exams">الاختبارات</button>
         <button data-view="review">مراجعة الحصة</button>
+        <button data-view="notes">ملاحظات المدرس</button>
         <button data-view="chat">الشات</button>
       </nav>
 
@@ -108,6 +109,13 @@
           <div class="panel">
             <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h7"/></svg></span><h2>مراجعة الحصة</h2></div>
             <div class="panel-body"><div class="row-list" id="reviewList"></div></div>
+          </div>
+        </section>
+
+        <section class="section-view" id="view-notes">
+          <div class="panel">
+            <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 4h14a2 2 0 0 1 2 2v9l-5 5H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M8 9h8M8 13h5"/></svg></span><h2>ملاحظات المدرس</h2></div>
+            <div class="panel-body"><div class="row-list" id="notesList"></div></div>
           </div>
         </section>
 
@@ -177,7 +185,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js?v=6"></script>
-<script src="app-data.js?v=32"></script>
-<script src="student.js?v=33"></script>
+<script src="app-data.js?v=33"></script>
+<script src="student.js?v=34"></script>
 </body>
 </html>
