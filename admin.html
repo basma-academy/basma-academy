@@ -42,6 +42,9 @@
   .app-note { margin-top: 10px; background: #FBFAF6; border: 1px solid #EBE2CE; border-radius: 10px; padding: 9px 12px; font-size: 13.5px; color: #44475C; }
   .app-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   .app-actions .btn { padding: 8px 14px; font-size: 13px; }
+  .app-flags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .app-acc { font-size: 11.5px; font-weight: 700; background: #EAF3FF; color: #1A4B8F; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+  .app-noacc { font-size: 11.5px; font-weight: 600; background: #F1F1F4; color: #6A6E80; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
   .apps-empty { padding: 26px 10px; text-align: center; color: var(--muted); font-size: 14px; }
 </style>
 </head>
@@ -105,8 +108,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js?v=6"></script>
-<script src="app-data.js?v=36"></script>
-<script src="admin.js?v=35"></script>
+<script src="app-data.js?v=37"></script>
+<script src="admin.js?v=36"></script>
 
 <div class="pw-modal" id="pwModal" hidden>
   <div class="pw-backdrop" data-pw-close></div>
