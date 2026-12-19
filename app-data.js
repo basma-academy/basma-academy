@@ -301,6 +301,19 @@ const BasmaData = {
       return { ok: true };
     } catch (e) { return { ok: false, error: e.message }; }
   },
+  async getMarketers() {
+    if (!this.init()) return [];
+    const snap = await col('marketers').get();
+    return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()))
+      .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+  },
+  async saveMarketer(code, data) {
+    if (!this.init()) return { ok: false };
+    try {
+      await col('marketers').doc(code).set(Object.assign({}, data, { updatedAt: Date.now() }), { merge: true });
+      return { ok: true };
+    } catch (e) { return { ok: false, error: e.message }; }
+  },
   async setApplicationStatus(id, status) {
     if (!this.init()) return { ok: false };
     try {
