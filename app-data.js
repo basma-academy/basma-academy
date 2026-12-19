@@ -287,6 +287,20 @@ const BasmaData = {
     return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()))
       .sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt));
   },
+  /* يفعّل حساب طالب اتسجل من الاستمارة: الحساب موجود أصلاً في Firebase Auth،
+     وهنا نطلّع له ملف طالب عشان يبدأ يشوف بياناته. */
+  async activateApplicant(app) {
+    if (!this.init()) return { ok: false };
+    if (!app || !app.applicantUid) return { ok: false, error: 'no-account' };
+    try {
+      await col('basma_students').doc(app.applicantUid).set({
+        name: app.nameAr || '', email: String(app.email || '').toLowerCase(),
+        year: app.year || '', subjects: app.track ? [app.track] : [],
+        parentEmail: '', role: 'student', createdAt: Date.now(), activatedAt: Date.now(),
+      }, { merge: true });
+      return { ok: true };
+    } catch (e) { return { ok: false, error: e.message }; }
+  },
   async setApplicationStatus(id, status) {
     if (!this.init()) return { ok: false };
     try {
