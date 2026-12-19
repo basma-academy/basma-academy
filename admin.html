@@ -23,6 +23,26 @@
   .img-field { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .img-prev img { height: 76px; width: auto; max-width: 140px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
   .img-prev .img-size { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .nav-badge { display: inline-block; margin-inline-start: 6px; background: #D2603F; color: #fff; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 7px; vertical-align: middle; }
+  .apps-summary { margin-inline-start: auto; font-size: 12.5px; color: var(--muted); font-weight: 500; }
+  .app-card { border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; background: #fff; }
+  .app-card.is-new { border-color: #E9B9AA; box-shadow: 0 0 0 3px rgba(210, 96, 63, .08); }
+  .app-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .app-top h3 { font-size: 17px; color: var(--navy); margin: 0; }
+  .app-en { font-size: 12.5px; color: var(--muted); }
+  .app-status { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 11px; white-space: nowrap; }
+  .s-new { background: #FDECE7; color: #B94E30; }
+  .s-contacted { background: #FFF6E0; color: #8A6A16; }
+  .s-accepted { background: #E7F6EC; color: #1E7A41; }
+  .s-rejected { background: #F1F1F4; color: #5B5F72; }
+  .app-meta { display: grid; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13.5px; color: #333750; }
+  @media (min-width: 700px) { .app-meta { grid-template-columns: 1fr 1fr; } }
+  .app-meta b { color: var(--navy); font-weight: 600; margin-inline-end: 6px; }
+  .app-meta a { color: #B94E30; text-decoration: underline; word-break: break-all; }
+  .app-note { margin-top: 10px; background: #FBFAF6; border: 1px solid #EBE2CE; border-radius: 10px; padding: 9px 12px; font-size: 13.5px; color: #44475C; }
+  .app-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .app-actions .btn { padding: 8px 14px; font-size: 13px; }
+  .apps-empty { padding: 26px 10px; text-align: center; color: var(--muted); font-size: 14px; }
 </style>
 </head>
 <body>
@@ -49,7 +69,7 @@
         <nav class="admin-nav" id="adminNav" aria-label="أقسام لوحة الإدارة"></nav>
 
         <div>
-          <div class="panel">
+          <div class="panel" id="formPanel">
             <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><h2 id="sectionTitle">—</h2></div>
             <div class="panel-body">
               <form id="sectionForm" class="field-grid"></form>
@@ -60,7 +80,14 @@
             </div>
           </div>
 
-          <div class="panel" style="margin-top:16px">
+          <div class="panel" id="appsPanel" hidden>
+            <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 12h6M9 16h6M9 8h6"/><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></span><h2>طلبات التسجيل</h2><span class="apps-summary" id="appsSummary"></span></div>
+            <div class="panel-body">
+              <div id="appsList"></div>
+            </div>
+          </div>
+
+          <div class="panel" id="tablePanel" style="margin-top:16px">
             <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span><h2 id="tableTitle">البيانات الحالية</h2></div>
             <div class="panel-body tight">
               <div class="table-wrap"><table class="data"><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div>
@@ -78,8 +105,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js?v=6"></script>
-<script src="app-data.js?v=35"></script>
-<script src="admin.js?v=34"></script>
+<script src="app-data.js?v=36"></script>
+<script src="admin.js?v=35"></script>
 
 <div class="pw-modal" id="pwModal" hidden>
   <div class="pw-backdrop" data-pw-close></div>
