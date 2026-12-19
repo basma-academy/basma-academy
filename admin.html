@@ -45,6 +45,19 @@
   .app-flags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
   .app-acc { font-size: 11.5px; font-weight: 700; background: #EAF3FF; color: #1A4B8F; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
   .app-noacc { font-size: 11.5px; font-weight: 600; background: #F1F1F4; color: #6A6E80; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+  .apps-filter { margin-inline-start: 12px; font-family: inherit; font-size: 12.5px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--navy); }
+  .app-src { margin-top: 10px; }
+  .mk-chip { display: inline-block; background: #EAF3FF; color: #1A4B8F; border-radius: 999px; padding: 4px 12px; font-size: 12.5px; font-weight: 600; }
+  .mk-chip b { font-weight: 700; opacity: .8; margin-inline-start: 4px; }
+  .mk-free { display: inline-block; background: #FBFAF6; border: 1px solid #EBE2CE; color: #6A5B2E; border-radius: 999px; padding: 4px 12px; font-size: 12.5px; }
+  .mk-none { display: inline-block; background: #F1F1F4; color: #6A6E80; border-radius: 999px; padding: 4px 12px; font-size: 12.5px; }
+  .mk-form { display: grid; gap: 10px; grid-template-columns: 1fr 1fr auto; align-items: end; }
+  .mk-form label { display: block; font-size: 12.5px; font-weight: 600; color: var(--navy); margin-bottom: 5px; }
+  .mk-form input { width: 100%; font-family: inherit; font-size: 14px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; }
+  @media (max-width: 700px) { .mk-form { grid-template-columns: 1fr; } }
+  .mk-link { display: flex; gap: 8px; margin-top: 12px; }
+  .mk-link input { flex: 1; font-size: 12.5px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #FBFAF6; color: #333750; }
+  .mk-link .btn { padding: 8px 12px; font-size: 12.5px; white-space: nowrap; }
   .apps-empty { padding: 26px 10px; text-align: center; color: var(--muted); font-size: 14px; }
 </style>
 </head>
@@ -83,8 +96,21 @@
             </div>
           </div>
 
+          <div class="panel" id="mkPanel" hidden>
+            <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span><h2>المسوّقون</h2></div>
+            <div class="panel-body">
+              <form id="mkForm" class="mk-form">
+                <div><label for="mkName">اسم المسوّق</label><input id="mkName" type="text" placeholder="مثال: أحمد العتيبي"></div>
+                <div><label for="mkCode">الكود (بالإنجليزي)</label><input id="mkCode" type="text" placeholder="ahmed" dir="ltr"></div>
+                <button class="btn btn-primary" type="submit">أضف مسوّق</button>
+              </form>
+              <p class="row-meta" style="margin:10px 0 16px">كل مسوّق له لينك جاهز — أي طالب يفتح منه يتسجل باسمه تلقائي.</p>
+              <div id="mkList"></div>
+            </div>
+          </div>
+
           <div class="panel" id="appsPanel" hidden>
-            <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 12h6M9 16h6M9 8h6"/><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></span><h2>طلبات التسجيل</h2><span class="apps-summary" id="appsSummary"></span></div>
+            <div class="panel-head"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 12h6M9 16h6M9 8h6"/><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></span><h2>طلبات التسجيل</h2><select class="apps-filter" id="appsFilter"><option value="all">كل الطلبات</option></select><span class="apps-summary" id="appsSummary"></span></div>
             <div class="panel-body">
               <div id="appsList"></div>
             </div>
@@ -108,8 +134,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js?v=6"></script>
-<script src="app-data.js?v=37"></script>
-<script src="admin.js?v=36"></script>
+<script src="app-data.js?v=38"></script>
+<script src="admin.js?v=37"></script>
 
 <div class="pw-modal" id="pwModal" hidden>
   <div class="pw-backdrop" data-pw-close></div>
