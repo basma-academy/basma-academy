@@ -891,13 +891,38 @@ html { scroll-behavior: smooth; scroll-padding-top: 92px; }
 .footer-contact a { font-size: 13.5px; color: rgba(255, 255, 255, .82); }
 .footer-contact a:hover { color: #fff; }
 
+/* ---------- البانر الرئيسي وصور الفلايرات ---------- */
+.banner-strip { padding: 26px 0 0; }
+.banner-strip img {
+  width: 100%;
+  display: block;
+  border-radius: 20px;
+  box-shadow: 0 18px 40px rgba(0, 1, 76, .14);
+}
+.about-brand {
+  width: 100%;
+  display: block;
+  border-radius: 20px;
+  margin-bottom: 16px;
+}
+.services-banner { margin-bottom: 26px; }
+.services-banner img { width: 100%; display: block; border-radius: 18px; }
+@media (max-width: 640px) {
+  .banner-strip { padding: 18px 0 0; }
+  .banner-strip img { border-radius: 14px; }
+  .services-banner { margin-bottom: 18px; }
+  .services-banner img { border-radius: 12px; }
+  .about-brand { border-radius: 16px; margin-bottom: 14px; }
+}
+
 /* ---------- معرض صور الأكاديمية (للفلايرات) ---------- */
 .gallery-grid {
   display: grid;
   gap: 14px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   margin-top: 20px;
 }
+.gallery-item { margin: 0; }
 .gallery-grid img {
   width: 100%;
   border-radius: 16px;
