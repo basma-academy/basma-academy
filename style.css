@@ -730,6 +730,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 92px; }
 }
 .social a:hover { background: var(--orange); }
 .social svg { width: 17px; height: 17px; }
+.social a[hidden] { display: none; }
 
 .news-form { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
 .news-form input {
