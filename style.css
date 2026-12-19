@@ -929,3 +929,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 92px; }
   border: 1px solid var(--cream-line);
   display: block;
 }
+
+/* يخفي الأقسام المخفية حتى لو عندها display من الكلاسات */
+[hidden] { display: none !important; }
