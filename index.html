@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 
@@ -82,6 +82,13 @@
     </div>
   </section>
 
+  <!-- ===== البانر الرئيسي ===== -->
+  <section class="banner-strip" aria-label="بانر أكاديمية بصمة">
+    <div class="container">
+      <img src="banner-main.jpg" alt="بانر أكاديمية بصمة للتعليم — تعليم يصنع الفرق" width="1800" height="670" loading="lazy">
+    </div>
+  </section>
+
   <!-- ===== الأرقام ===== -->
   <section class="stats" aria-label="أرقام سريعة">
     <div class="container stats-inner">
@@ -106,8 +113,9 @@
           <div class="fact"><strong>كيف</strong><span>حساب لكل طالب وولي أمر، ولوحة إدارة للأكاديمية.</span></div>
         </div>
       </div>
-      <div class="about-art" aria-hidden="true">
-        <div class="about-art-card">
+      <div class="about-art">
+        <img class="about-brand" src="about-brand.jpg" alt="شعار أكاديمية بصمة للتعليم" width="900" height="900" loading="lazy">
+        <div class="about-art-card" aria-hidden="true">
           <div class="fp-small">
             <svg viewBox="0 0 120 120" role="presentation"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
               <path d="M60 12c-26 0-46 20-46 46 0 10 3 19 8.6 26.6"/><path d="M60 24c-19 0-34 15-34 34 0 12 6 22.5 15 28.8"/><path d="M60 36c-12 0-22 9.8-22 22 0 9 5.5 16.8 13.3 20.2"/><path d="M60 12c26 0 46 20 46 46 0 10-3 19-8.6 26.6"/><path d="M60 24c19 0 34 15 34 34 0 12-6 22.5-15 28.8"/><path d="M60 36c12 0 22 9.8 22 22 0 9-5.5 16.8-13.3 20.2"/>
@@ -131,6 +139,10 @@
         <span class="eyebrow">خدماتنا</span>
         <h2>كل اللي يحتاجه الطالب في مكان واحد</h2>
         <p>أربع خدمات أساسية تمشي مع الطالب من أول حصة لين النتيجة.</p>
+      </div>
+
+      <div class="services-banner">
+        <img src="services-banner.jpg" alt="بني أساسك العلمي بأسلوب تعليمي احترافي — دروس تفاعلية، متابعة مستمرة، مستوى أعلى" width="1600" height="387" loading="lazy">
       </div>
 
       <div class="cards cards-4">
@@ -227,12 +239,19 @@
   </section>
 
   <!-- ===== صور من الأكاديمية (جاهزة للفلايرات — تنفتح أول ما توصل الصور) ===== -->
-  <section class="section" id="gallery" hidden>
+  <section class="section" id="gallery">
     <div class="container">
       <span class="eyebrow">صور من الأكاديمية</span>
       <h2>لمحة من بصمة</h2>
       <p class="section-sub">فلايرات وبوسترات الأكاديمية وحصصها.</p>
-      <div class="gallery-grid" id="galleryGrid"></div>
+      <div class="gallery-grid" id="galleryGrid">
+        <figure class="gallery-item">
+          <img src="flyer-books.jpg" alt="بانر أكاديمية بصمة للتعليم — تعليم يصنع الفرق" width="1400" height="467" loading="lazy">
+        </figure>
+        <figure class="gallery-item">
+          <img src="flyer-motivation.jpg" alt="معاً نصنع المعرفة ونرسم طريق التميّز — أكاديمية بصمة" width="1400" height="467" loading="lazy">
+        </figure>
+      </div>
     </div>
   </section>
 
