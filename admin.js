@@ -20,6 +20,11 @@ const SECTIONS = [
     source: () => BasmaData.getStudents(),
   },
   {
+    id: 'applications', label: 'طلبات التسجيل', custom: 'applications',
+    fields: [], columns: [],
+    source: () => BasmaData.getApplications(),
+  },
+  {
     id: 'parents', label: 'أولياء الأمور',
     fields: [
       { k: 'name', label: 'اسم ولي الأمر', type: 'text', required: true },
@@ -255,7 +260,8 @@ function compressImage(file, maxW = 1280, quality = 0.72) {
 
 function renderNav() {
   el('adminNav').innerHTML = SECTIONS.map((s) => `
-    <button type="button" data-id="${s.id}" aria-current="${s.id === active.id}">${s.label}</button>`).join('');
+    <button type="button" data-id="${s.id}" aria-current="${s.id === active.id}">${s.label}${s.custom ? '<span class="nav-badge" id="navBadge" hidden></span>' : ''}</button>`).join('');
+  refreshAppsBadge();
   el('adminNav').querySelectorAll('button').forEach((b) => {
     b.addEventListener('click', () => {
       active = SECTIONS.find((s) => s.id === b.dataset.id);
@@ -353,10 +359,103 @@ async function renderTable() {
 
 function renderSection() {
   el('sectionTitle').textContent = active.label;
-  const keep = active;
+  const isApps = active.custom === 'applications';
+  const fp = el('formPanel'), tp = el('tablePanel'), ap = el('appsPanel');
+  if (fp) fp.hidden = isApps;
+  if (tp) tp.hidden = isApps;
+  if (ap) ap.hidden = !isApps;
+  if (isApps) { renderApplications(); return; }
   el('tableTitle').textContent = 'البيانات الحالية — ' + active.label;
   renderForm();
   renderTable();
+}
+
+/* ---------- طلبات التسجيل (الاستمارة المستقلة) ---------- */
+const APP_STATUS = { new: 'جديد', contacted: 'تم التواصل', accepted: 'مقبول', rejected: 'مرفوض' };
+
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function fmtDate(v) {
+  const ms = tsMs(v);
+  if (!ms) return '—';
+  const d = new Date(ms);
+  const p = (n) => String(n).padStart(2, '0');
+  return basmaFmt(`${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} · ${p(d.getHours())}:${p(d.getMinutes())}`);
+}
+
+async function refreshAppsBadge() {
+  const badge = el('navBadge');
+  if (!badge) return;
+  try {
+    const rows = await BasmaData.getApplications();
+    const n = rows.filter((r) => (r.status || 'new') === 'new').length;
+    badge.textContent = n ? basmaFmt(n) : '';
+    badge.hidden = !n;
+  } catch (e) { badge.hidden = true; }
+}
+
+async function renderApplications() {
+  const list = el('appsList');
+  const summary = el('appsSummary');
+  if (!list) return;
+  list.innerHTML = '<p class="row-meta">جاري التحميل…</p>';
+  let rows = [];
+  try { rows = await BasmaData.getApplications(); }
+  catch (e) { list.innerHTML = '<p class="row-meta">ما قدرنا نحمّل الطلبات. حدّث الصفحة وجرّب.</p>'; return; }
+
+  const nNew = rows.filter((r) => (r.status || 'new') === 'new').length;
+  if (summary) {
+    summary.textContent = rows.length
+      ? `${basmaFmt(rows.length)} طلب · ${basmaFmt(nNew)} جديد`
+      : 'ما فيه طلبات للحين';
+  }
+  refreshAppsBadge();
+
+  if (!rows.length) {
+    list.innerHTML = '<div class="apps-empty">ما وصل أي طلب للحين. أول ما يرسل طالب الاستمارة بيظهر هنا على طول.</div>';
+    return;
+  }
+
+  list.innerHTML = rows.map((r) => {
+    const st = r.status || 'new';
+    const wa = String(r.whatsapp || '').replace(/[^0-9]/g, '');
+    const msg = encodeURIComponent('السلام عليكم ' + (r.nameAr || '') + '، معك أكاديمية بصمة للتعليم بخصوص طلب التسجيل.');
+    return `<article class="app-card ${st === 'new' ? 'is-new' : ''}">
+      <div class="app-top">
+        <div>
+          <h3>${esc(r.nameAr || 'بدون اسم')}</h3>
+          <div class="app-en" dir="ltr">${esc(r.nameEn || '')}</div>
+        </div>
+        <span class="app-status s-${esc(st)}">${APP_STATUS[st] || esc(st)}</span>
+      </div>
+      <ul class="app-meta">
+        <li><b>السنة</b> ${esc(r.year || '—')}</li>
+        <li><b>يدرس الحين</b> ${esc(r.studyWhat || '—')}</li>
+        <li><b>التخصص المطلوب</b> ${esc(r.track || '—')}</li>
+        <li><b>الإيميل</b> <a href="mailto:${esc(r.email || '')}">${esc(r.email || '—')}</a></li>
+        <li><b>الواتساب</b> ${wa ? `<a href="https://wa.me/${wa}" target="_blank" rel="noopener" dir="ltr">${esc(r.whatsapp)}</a>` : '—'}</li>
+        <li><b>وصل</b> ${fmtDate(r.createdAt)}</li>
+      </ul>
+      ${r.note ? `<p class="app-note">${esc(r.note)}</p>` : ''}
+      <div class="app-actions">
+        ${wa ? `<a class="btn btn-ghost" href="https://wa.me/${wa}?text=${msg}" target="_blank" rel="noopener">واتساب الطالب</a>` : ''}
+        <button class="btn btn-ghost" type="button" data-app="${esc(r.id)}" data-status="contacted">تم التواصل</button>
+        <button class="btn btn-primary" type="button" data-app="${esc(r.id)}" data-status="accepted">قبول</button>
+        <button class="btn btn-ghost" type="button" data-app="${esc(r.id)}" data-status="new">رجّعها جديد</button>
+      </div>
+    </article>`;
+  }).join('');
+
+  list.querySelectorAll('[data-app]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      const res = await BasmaData.setApplicationStatus(b.dataset.app, b.dataset.status);
+      basmaToast(res.ok ? 'تحدّثت حالة الطلب' : 'ما قدرنا نحدّث الطلب', res.ok ? '' : 'error');
+      renderApplications();
+    });
+  });
 }
 
 function setupForm() {
