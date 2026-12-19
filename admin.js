@@ -20,6 +20,11 @@ const SECTIONS = [
     source: () => BasmaData.getStudents(),
   },
   {
+    id: 'marketers', label: 'المسوّقون', custom: 'marketers',
+    fields: [], columns: [],
+    source: () => BasmaData.getMarketers(),
+  },
+  {
     id: 'applications', label: 'طلبات التسجيل', custom: 'applications',
     fields: [], columns: [],
     source: () => BasmaData.getApplications(),
@@ -360,14 +365,78 @@ async function renderTable() {
 function renderSection() {
   el('sectionTitle').textContent = active.label;
   const isApps = active.custom === 'applications';
-  const fp = el('formPanel'), tp = el('tablePanel'), ap = el('appsPanel');
-  if (fp) fp.hidden = isApps;
-  if (tp) tp.hidden = isApps;
+  const isMk = active.custom === 'marketers';
+  const custom = isApps || isMk;
+  const fp = el('formPanel'), tp = el('tablePanel'), ap = el('appsPanel'), mp = el('mkPanel');
+  if (fp) fp.hidden = custom;
+  if (tp) tp.hidden = custom;
   if (ap) ap.hidden = !isApps;
+  if (mp) mp.hidden = !isMk;
   if (isApps) { renderApplications(); return; }
+  if (isMk) { renderMarketers(); return; }
   el('tableTitle').textContent = 'البيانات الحالية — ' + active.label;
   renderForm();
   renderTable();
+}
+
+/* ---------- المسوّقون ---------- */
+function mkLink(code) { return 'https://basma-academy.github.io/basma-form/?ref=' + encodeURIComponent(code); }
+
+async function renderMarketers() {
+  const list = el('mkList');
+  if (!list) return;
+  list.innerHTML = '<p class="row-meta">جاري التحميل…</p>';
+  let rows = [];
+  try { rows = await BasmaData.getMarketers(); }
+  catch (e) { list.innerHTML = '<p class="row-meta">ما قدرنا نحمّل المسوّقين.</p>'; return; }
+  if (!rows.length) {
+    list.innerHTML = '<div class="apps-empty">ما فيه مسوّقين للحين. أضف أول واحد من فوق.</div>';
+    return;
+  }
+  list.innerHTML = rows.map((m) => `
+    <article class="app-card">
+      <div class="app-top">
+        <div><h3>${esc(m.name || m.id)}</h3><div class="app-en" dir="ltr">${esc(m.id)}</div></div>
+        <span class="app-status ${m.active === false ? 's-rejected' : 's-accepted'}">${m.active === false ? 'موقوف' : 'فعّال'}</span>
+      </div>
+      <div class="mk-link"><input type="text" readonly value="${esc(mkLink(m.id))}" dir="ltr"><button class="btn btn-ghost" type="button" data-copy="${esc(mkLink(m.id))}">انسخ اللينك</button></div>
+      <div class="app-actions">
+        <a class="btn btn-ghost" href="https://wa.me/?text=${encodeURIComponent('سجّل في أكاديمية بصمة من هذا اللينك: ' + mkLink(m.id))}" target="_blank" rel="noopener">أرسله واتساب</a>
+        <button class="btn ${m.active === false ? 'btn-primary' : 'btn-ghost'}" type="button" data-toggle="${esc(m.id)}" data-active="${m.active === false ? '1' : '0'}">${m.active === false ? 'شغّله' : 'أوقفه'}</button>
+        <button class="btn btn-ghost" type="button" data-del-mk="${esc(m.id)}">حذف</button>
+      </div>
+    </article>`).join('');
+
+  list.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => {
+    navigator.clipboard.writeText(b.dataset.copy).then(() => basmaToast('انسخ اللينك تم'), () => basmaToast('انسخه يدوي من الحقل', 'error'));
+  }));
+  list.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', async () => {
+    b.disabled = true;
+    await BasmaData.saveMarketer(b.dataset.toggle, { active: b.dataset.active === '1' });
+    basmaToast('تحدّث حالة المسوّق');
+    renderMarketers();
+  }));
+  list.querySelectorAll('[data-del-mk]').forEach((b) => b.addEventListener('click', async () => {
+    b.disabled = true;
+    await BasmaData.removeDoc('marketers', b.dataset.delMk);
+    basmaToast('انحذف المسوّق');
+    renderMarketers();
+  }));
+}
+
+function setupMarketerForm() {
+  const f = el('mkForm');
+  if (!f) return;
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = (el('mkName').value || '').trim();
+    const code = (el('mkCode').value || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+    if (name.length < 2) { basmaToast('اكتب اسم المسوّق', 'error'); return; }
+    if (code.length < 2) { basmaToast('الكود لازم حرفين على الأقل (إنجليزي وأرقام)', 'error'); return; }
+    const res = await BasmaData.saveMarketer(code, { name: name, active: true, createdAt: Date.now() });
+    basmaToast(res.ok ? 'انضاف المسوّق' : 'ما قدرنا نضيف', res.ok ? '' : 'error');
+    if (res.ok) { el('mkName').value = ''; el('mkCode').value = ''; renderMarketers(); }
+  });
 }
 
 /* ---------- طلبات التسجيل (الاستمارة المستقلة) ---------- */
@@ -396,21 +465,19 @@ async function refreshAppsBadge() {
   } catch (e) { badge.hidden = true; }
 }
 
+var MK_CACHE = [];
 async function renderApplications() {
   const list = el('appsList');
   const summary = el('appsSummary');
   if (!list) return;
+  try { MK_CACHE = await BasmaData.getMarketers(); } catch (e) { MK_CACHE = MK_CACHE || []; }
   list.innerHTML = '<p class="row-meta">جاري التحميل…</p>';
   let rows = [];
   try { rows = await BasmaData.getApplications(); }
   catch (e) { list.innerHTML = '<p class="row-meta">ما قدرنا نحمّل الطلبات. حدّث الصفحة وجرّب.</p>'; return; }
 
   const nNew = rows.filter((r) => (r.status || 'new') === 'new').length;
-  if (summary) {
-    summary.textContent = rows.length
-      ? `${basmaFmt(rows.length)} طلب · ${basmaFmt(nNew)} جديد`
-      : 'ما فيه طلبات للحين';
-  }
+  if (summary && !rows.length) summary.textContent = 'ما فيه طلبات للحين';
   refreshAppsBadge();
 
   if (!rows.length) {
@@ -418,7 +485,24 @@ async function renderApplications() {
     return;
   }
 
-  list.innerHTML = rows.map((r) => {
+  /* فلترة + عدّاد المسوّقين */
+  const counts = {};
+  rows.forEach((r) => { const k = r.marketerCode || 'none'; counts[k] = (counts[k] || 0) + 1; });
+  const fsel = el('appsFilter');
+  if (fsel) {
+    const cur = fsel.value || 'all';
+    fsel.innerHTML = '<option value="all">كل الطلبات</option>' +
+      MK_CACHE.map((m) => `<option value="${esc(m.id)}">${esc(m.name || m.id)} (${basmaFmt(counts[m.id] || 0)})</option>`).join('') +
+      `<option value="none">بدون مسوّق (${basmaFmt(counts.none || 0)})</option>`;
+    fsel.value = Array.prototype.some.call(fsel.options, (o) => o.value === cur) ? cur : 'all';
+  }
+  const filterVal = fsel ? fsel.value : 'all';
+  const shown = filterVal === 'all' ? rows : rows.filter((r) => (r.marketerCode || 'none') === filterVal);
+
+  const total = rows.length, withMk = rows.filter((r) => r.marketerCode).length;
+  if (summary) summary.textContent = `${basmaFmt(total)} طلب · ${basmaFmt(nNew)} جديد · ${basmaFmt(withMk)} عن طريق مسوّق`;
+
+  list.innerHTML = shown.map((r) => {
     const st = r.status || 'new';
     const wa = String(r.whatsapp || '').replace(/[^0-9]/g, '');
     const msg = encodeURIComponent('السلام عليكم ' + (r.nameAr || '') + '، معك أكاديمية بصمة للتعليم بخصوص طلب التسجيل.');
@@ -441,6 +525,9 @@ async function renderApplications() {
         <li><b>الواتساب</b> ${wa ? `<a href="https://wa.me/${wa}" target="_blank" rel="noopener" dir="ltr">${esc(r.whatsapp)}</a>` : '—'}</li>
         <li><b>وصل</b> ${fmtDate(r.createdAt)}</li>
       </ul>
+      <p class="app-src">${r.marketerCode
+        ? `<span class="mk-chip">مسوّق: ${esc(r.marketerName || r.marketerCode)} <b dir="ltr">${esc(r.marketerCode)}</b></span>`
+        : (r.referredBy ? `<span class="mk-free">نصحه: ${esc(r.referredBy)}</span>` : `<span class="mk-none">بدون مسوّق</span>`)}</p>
       ${r.note ? `<p class="app-note">${esc(r.note)}</p>` : ''}
       <div class="app-actions">
         ${wa ? `<a class="btn btn-ghost" href="https://wa.me/${wa}?text=${msg}" target="_blank" rel="noopener">واتساب الطالب</a>` : ''}
@@ -660,5 +747,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderNav();
   renderSection();
   setupForm();
+  setupMarketerForm();
+  const af = el('appsFilter');
+  if (af) af.addEventListener('change', () => renderApplications());
   setupPasswordChange();
 });
