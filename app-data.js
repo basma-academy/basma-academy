@@ -87,6 +87,15 @@ const MOCK = {
 /* ---------- أدوات ---------- */
 const col = (name) => FB_DB.collection(name);
 
+/* يحوّل createdAt (Timestamp أو رقم) إلى مللي ثانية */
+function tsMs(v) {
+  if (!v) return 0;
+  if (typeof v === 'number') return v;
+  if (typeof v.toMillis === 'function') return v.toMillis();
+  if (typeof v.seconds === 'number') return v.seconds * 1000;
+  return 0;
+}
+
 /* بعض القراءات تفشل أول ثانية بعد تسجيل الدخول (التوكن لسا ما وصل)، فنعيد المحاولة */
 async function withRetry(fn, tries) {
   let last;
@@ -271,6 +280,19 @@ const BasmaData = {
     const snap = await col('basma_questions').limit(100).get();
     return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()))
       .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  },
+  async getApplications() {
+    if (!this.init()) return [];
+    const snap = await col('applications').limit(200).get();
+    return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()))
+      .sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt));
+  },
+  async setApplicationStatus(id, status) {
+    if (!this.init()) return { ok: false };
+    try {
+      await col('applications').doc(id).set({ status, updatedAt: Date.now() }, { merge: true });
+      return { ok: true };
+    } catch (e) { return { ok: false, error: e.message }; }
   },
   async getStudents() {
     if (!this.init()) return MOCK.students;
