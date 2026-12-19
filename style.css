@@ -848,3 +848,58 @@ html { scroll-behavior: smooth; scroll-padding-top: 92px; }
   .tip-media { order: -1; }
   .tip-media img { width: 100%; height: 180px; }
 }
+
+/* ---------- تواصل مباشر (واتساب/تلفون/إيميل) ---------- */
+.btn-whatsapp {
+  background: #1FA855;
+  color: #fff;
+  border-color: #1FA855;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.btn-whatsapp:hover { background: #199049; border-color: #199049; color: #fff; }
+.btn-whatsapp svg { width: 19px; height: 19px; }
+
+.cta-contact {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 2px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, .8);
+  position: relative;
+  z-index: 1;
+}
+.cta-contact a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.cta-contact a:hover { color: var(--orange-soft); }
+.cta-contact span { opacity: .45; }
+
+.footer-contact { display: grid; gap: 9px; margin: 14px 0 4px; }
+.footer-contact li { display: flex; align-items: center; gap: 9px; }
+.footer-contact .fc-ico {
+  width: 26px; height: 26px; border-radius: 8px;
+  display: grid; place-items: center;
+  background: rgba(255, 255, 255, .1);
+  color: var(--orange-soft);
+  flex: 0 0 auto;
+}
+.footer-contact .fc-ico svg { width: 15px; height: 15px; }
+.footer-contact a { font-size: 13.5px; color: rgba(255, 255, 255, .82); }
+.footer-contact a:hover { color: #fff; }
+
+/* ---------- معرض صور الأكاديمية (للفلايرات) ---------- */
+.gallery-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  margin-top: 20px;
+}
+.gallery-grid img {
+  width: 100%;
+  border-radius: 16px;
+  border: 1px solid var(--cream-line);
+  display: block;
+}
