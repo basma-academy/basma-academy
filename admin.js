@@ -428,7 +428,10 @@ async function renderApplications() {
           <h3>${esc(r.nameAr || 'بدون اسم')}</h3>
           <div class="app-en" dir="ltr">${esc(r.nameEn || '')}</div>
         </div>
-        <span class="app-status s-${esc(st)}">${APP_STATUS[st] || esc(st)}</span>
+        <div class="app-flags">
+          ${r.applicantUid ? '<span class="app-acc">حساب جاهز</span>' : '<span class="app-noacc">بدون حساب</span>'}
+          <span class="app-status s-${esc(st)}">${APP_STATUS[st] || esc(st)}</span>
+        </div>
       </div>
       <ul class="app-meta">
         <li><b>السنة</b> ${esc(r.year || '—')}</li>
@@ -442,11 +445,29 @@ async function renderApplications() {
       <div class="app-actions">
         ${wa ? `<a class="btn btn-ghost" href="https://wa.me/${wa}?text=${msg}" target="_blank" rel="noopener">واتساب الطالب</a>` : ''}
         <button class="btn btn-ghost" type="button" data-app="${esc(r.id)}" data-status="contacted">تم التواصل</button>
-        <button class="btn btn-primary" type="button" data-app="${esc(r.id)}" data-status="accepted">قبول</button>
+        ${r.applicantUid ? `<button class="btn btn-primary" type="button" data-activate="${esc(r.id)}">قبول وتفعيل الحساب</button>` : `<button class="btn btn-primary" type="button" data-app="${esc(r.id)}" data-status="accepted">قبول</button>`}
         <button class="btn btn-ghost" type="button" data-app="${esc(r.id)}" data-status="new">رجّعها جديد</button>
       </div>
     </article>`;
   }).join('');
+
+  list.querySelectorAll('[data-activate]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      const row = rows.find((x) => x.id === b.dataset.activate);
+      if (!row) return;
+      b.disabled = true;
+      b.textContent = 'جاري التفعيل…';
+      const res = await BasmaData.activateApplicant(row);
+      if (!res.ok) {
+        basmaToast(res.error === 'no-account' ? 'الطلب بدون حساب — أنشئه من قسم الطلاب' : 'ما قدرنا نفعّل الحساب', 'error');
+        b.disabled = false; b.textContent = 'قبول وتفعيل الحساب';
+        return;
+      }
+      await BasmaData.setApplicationStatus(row.id, 'accepted');
+      basmaToast('اتفعّل حساب ' + (row.nameAr || 'الطالب') + ' — يقدر يدخل من صفحة الدخول');
+      renderApplications();
+    });
+  });
 
   list.querySelectorAll('[data-app]').forEach((b) => {
     b.addEventListener('click', async () => {
