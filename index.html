@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -226,6 +226,16 @@
     </div>
   </section>
 
+  <!-- ===== صور من الأكاديمية (جاهزة للفلايرات — تنفتح أول ما توصل الصور) ===== -->
+  <section class="section" id="gallery" hidden>
+    <div class="container">
+      <span class="eyebrow">صور من الأكاديمية</span>
+      <h2>لمحة من بصمة</h2>
+      <p class="section-sub">فلايرات وبوسترات الأكاديمية وحصصها.</p>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </section>
+
   <!-- ===== التواصل ===== -->
   <section class="section" id="contact">
     <div class="container cta">
@@ -234,9 +244,17 @@
         <p>الحسابات تتسوى من إدارة الأكاديمية. أرسل لنا ونرجع لك بوقت الحصة والمواد.</p>
       </div>
       <div class="cta-actions">
-        <a class="btn btn-primary btn-lg" href="login.html#signup">سجّل بياناتك</a>
+        <a class="btn btn-whatsapp btn-lg" href="https://wa.me/966591419685" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.7 1-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.7c-.1-.2 0-.4.1-.5l.4-.4c.1-.1.2-.3.2-.4s0-.3 0-.4l-.7-1.6c-.2-.4-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.5 4c1.5.6 2.1.6 2.9.5a2.5 2.5 0 0 0 1.6-1.2 2 2 0 0 0 .1-1.2c-.1-.1-.2-.2-.4-.3z"/></svg>
+          كلّمنا واتساب
+        </a>
         <a class="btn btn-outline btn-lg" href="login.html">عندي حساب</a>
       </div>
+      <p class="cta-contact">
+        <a href="tel:+966591419685" dir="ltr">+966 59 141 9685</a>
+        <span aria-hidden="true">·</span>
+        <a href="mailto:basmah.academy.ks@gmail.com">basmah.academy.ks@gmail.com</a>
+      </p>
     </div>
   </section>
 
@@ -248,11 +266,23 @@
     <div class="footer-brand">
       <img src="logo-light.svg" alt="أكاديمية بصمة للتعليم" class="brand-logo footer-logo" width="176" height="52">
       <p>أكاديمية بصمة للتعليم — شرح ومراجعة ومتابعة لطلاب المتوسط والثانوي.</p>
-      <div class="social">
-        <a href="#" aria-label="فيسبوك"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.2c0-.9.3-1.5 1.6-1.5H16.5V5.1c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5V11H7v3h2.5v7z"/></svg></a>
-        <a href="#" aria-label="إكس"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 3h3l-6.6 7.6L21.5 21h-5.3l-4.1-5.4L7.3 21H4.2l7-8L3.5 3h5.4l3.8 5 4.8-5zm-1 16h1.6L8 4.6H6.3z"/></svg></a>
-        <a href="#" aria-label="يوتيوب"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 8.2a2.5 2.5 0 0 0-1.8-1.8C18.2 6 12 6 12 6s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 8.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 3.8 2.5 2.5 0 0 0 1.8 1.8C5.8 18 12 18 12 18s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-3.8zM10.2 15V9l5.2 3z"/></svg></a>
-        <a href="#" aria-label="واتساب"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.7 1-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.7c-.1-.2 0-.4.1-.5l.4-.4c.1-.1.2-.3.2-.4s0-.3 0-.4l-.7-1.6c-.2-.4-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.5 4c1.5.6 2.1.6 2.9.5a2.5 2.5 0 0 0 1.6-1.2 2 2 0 0 0 .1-1.2c-.1-.1-.2-.2-.4-.3z"/></svg></a>
+      <ul class="footer-contact">
+        <li>
+          <span class="fc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.5 5.7 2 2 0 0 1 6.5 3.5z"/></svg></span>
+          <a href="tel:+966591419685" dir="ltr">+966 59 141 9685</a>
+        </li>
+        <li>
+          <span class="fc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></span>
+          <a href="mailto:basmah.academy.ks@gmail.com">basmah.academy.ks@gmail.com</a>
+        </li>
+      </ul>
+      <div class="social" aria-label="حسابات الأكاديمية">
+        <a href="https://wa.me/966591419685" target="_blank" rel="noopener noreferrer" aria-label="واتساب" title="واتساب"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.7 1-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.7c-.1-.2 0-.4.1-.5l.4-.4c.1-.1.2-.3.2-.4s0-.3 0-.4l-.7-1.6c-.2-.4-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.5 4c1.5.6 2.1.6 2.9.5a2.5 2.5 0 0 0 1.6-1.2 2 2 0 0 0 .1-1.2c-.1-.1-.2-.2-.4-.3z"/></svg></a>
+        <a href="https://x.com/basmahacadey" target="_blank" rel="noopener noreferrer" aria-label="إكس" title="إكس"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 3h3l-6.6 7.6L21.5 21h-5.3l-4.1-5.4L7.3 21H4.2l7-8L3.5 3h5.4l3.8 5 4.8-5zm-1 16h1.6L8 4.6H6.3z"/></svg></a>
+        <a href="https://t.me/Basmahacademyks" target="_blank" rel="noopener noreferrer" aria-label="تلجرام" title="تلجرام"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.7 4.3 2.9 11.5c-1 .4-1 1 .1 1.3l4.6 1.4 1.8 5.4c.2.5.4.6.8.3l2.5-1.8 4.7 3.5c.6.4 1 .2 1.2-.5l3-13.9c.2-.9-.4-1.3-1-1zM8.9 14.3l9.3-5.9c.4-.3.7-.1.4.2l-7.6 7-.3 3z"/></svg></a>
+        <a href="mailto:basmah.academy.ks@gmail.com" aria-label="إيميل" title="إيميل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></a>
+        <!-- لينكد إن: مكانه محجوز — نفعّله أول ما يوصل اللينك من يوسف -->
+        <a class="social-pending" data-pending="linkedin" href="#" hidden aria-hidden="true" tabindex="-1" aria-label="لينكد إن"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 3.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM3 9h3v12H3zM9 9h2.9v1.7c.5-.9 1.6-1.9 3.4-1.9 2.6 0 3.7 1.6 3.7 4.5V21h-3v-6.4c0-1.4-.5-2.2-1.7-2.2-1.1 0-1.8.7-1.8 2.2V21H9z"/></svg></a>
       </div>
     </div>
 
